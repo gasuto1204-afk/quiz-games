@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>風船サバイバル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful, tense quiz-show for a classroom projector
+   IDEA: a wicker basket of five students held over a canyon by 100 balloons; every point off pops one
+   PICTURE: full-screen canvas sky + canyon, balloon cluster, basket; percentage gauge along the bottom
+   COLOUR/TYPE: sky blue, canyon ochre, candy balloon colours, wicker brown; Dela Gothic One + M PLUS Rounded 1c
+   LAYOUT: setup page / ride: question frame top, scene middle, answer box + gauge + remaining badge bottom */
+:root{color-scheme:light;--bg:#eef7ff;--card:#fff;--ink:#1e2440;--dim:#5b6488;--pink:#ff4fa3;--blue:#2f7cff;--red:#e2261b;--yel:#ffc400;--line:#d6e2f2;--wood:#8a5a2a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Sans JP",sans-serif;font-weight:900;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 18px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ttl,.qno,.qp .qt,.ans .num,.gq,.needle span,.left .l1,.left .l2,.res .r1,.res .r2,.ov .big,.go{font-weight:900!important;letter-spacing:.02em}
+.hero{position:relative;overflow:hidden;border-radius:26px;min-height:min(76vh,600px);display:flex;align-items:center;margin:0 0 20px;box-shadow:0 22px 50px #0003;isolation:isolate}
+.hero .art{position:absolute;inset:0;z-index:-2}.hero .art svg{width:100%;height:100%;display:block}
+.hero .shade{position:absolute;inset:0;z-index:-1}
+.hero .hcont{padding:clamp(22px,4vw,48px);width:min(600px,100%)}
+.hero .kicker{display:inline-block;font-weight:900;letter-spacing:.22em;font-size:13px;padding:5px 14px;border-radius:999px}
+.hero h1{font-size:clamp(34px,5.2vw,66px)!important;white-space:nowrap!important;text-wrap:nowrap!important;line-height:1.02;margin:12px 0 10px;font-weight:900!important;letter-spacing:.01em}
+.hero .lead{font-size:clamp(17px,1.7vw,21px);font-weight:700;max-width:none!important;text-wrap:balance;line-height:1.7;margin:0 0 18px;max-width:520px}
+.hero .tsel{background:none;border:0;box-shadow:none;padding:0;margin:0}
+.hero .tsh h2{font-size:18px}
+.hero .tsh .sub{min-height:36px;padding:4px 14px;font-size:13px}
+.hero .tbtns{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.hero .tbtn{min-height:72px;align-content:center;border:3px solid #ffffff80;box-shadow:0 6px 0 #0005,0 12px 26px #0004;animation:hb 2.6s ease-in-out infinite}
+.hero .tbtn:nth-child(2){animation-delay:1.3s}
+.hero .tbtn:hover{transform:translateY(-3px) scale(1.02)}
+@keyframes hb{50%{box-shadow:0 6px 0 #0005,0 12px 34px #ffffff66}}
+.hero .note{font-size:13px}
+.hero .tbtn .t1{font-size:clamp(19px,1.9vw,24px)!important;white-space:nowrap}
+.cfgbox>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;font-weight:800;padding:10px 22px;border-radius:999px;background:#fff;border:1px solid #0000001a;box-shadow:0 4px 14px #0000001a;min-height:44px;margin-bottom:4px}
+.cfgbox>summary::-webkit-details-marker{display:none}
+.cfgbox[open]>summary{margin-bottom:16px}
+.cfgbox>summary::after{content:"▼";font-size:11px;opacity:.6}.cfgbox[open]>summary::after{content:"▲"}
+@media(max-width:760px){.hero{min-height:640px;align-items:flex-end}}
+.hero-bl .shade{background:linear-gradient(90deg,#ffffffe6 0%,#ffffffa0 38%,#fff0 62%)}
+.hero-bl .kicker{background:#ff4fa3;color:#fff}.hero-bl h1{color:#ff3d98!important;text-shadow:0 4px 0 #fff,0 7px 0 #ffb3d6}
+.hero-bl .lead{color:#33405f}
+.hero-bl .bob{animation:bo 3s ease-in-out infinite alternate}@keyframes bo{to{transform:translateY(-14px)}}
+.hero-bl .cl{animation:cd 30s linear infinite alternate}@keyframes cd{to{transform:translateX(80px)}}
+@media(max-width:760px){.hero-bl .shade{background:linear-gradient(0deg,#ffffffee 50%,#fff0 80%)}}
+</style></head><body>
+
+<section id="setup" class="setup">
+<style>
+.setup{max-width:1120px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+.setup h1{font-size:clamp(32px,6vw,52px);color:var(--pink);text-wrap:balance}
+.lead{color:var(--dim);margin:8px 0 24px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 6px 20px #1e244014}
+label{display:block;font-weight:800;margin:14px 0 6px;font-size:15px}
+.card>label:first-child{margin-top:0}
+input,textarea{width:100%;font:16px/1.55 "Noto Sans JP",sans-serif;background:#f7fbff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical}
+.go{background:var(--pink);color:#fff;font:22px "Noto Sans JP",sans-serif;padding:12px 40px;box-shadow:0 5px 0 #b02a6e}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #b02a6e}
+.sub{background:#e4eefb;color:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:15px;color:var(--dim);align-items:center}
+kbd{background:#fff;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;color:var(--ink);font-family:inherit;font-size:14px;white-space:nowrap}
+.note{font-size:13px;color:var(--dim);margin:8px 0 0}
+.tsel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 20px;margin:0 0 22px;box-shadow:0 8px 24px #0000000f}
+.tsh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.tsh h2{font-size:clamp(20px,2.4vw,28px)}
+.tbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tbtn{display:grid;gap:2px;text-align:left;padding:14px 18px;min-height:84px;border-radius:14px;color:#fff;box-shadow:0 5px 0 #0003;font-weight:800}
+.tbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
+.tbtn .t1{font-size:clamp(20px,2.2vw,28px);line-height:1.2}
+.tbtn .t2{font-size:14px;opacity:.92;font-weight:700}
+.tbtn .t3{font-size:14px;background:#ffffff33;border-radius:999px;padding:1px 10px;justify-self:start;margin-top:4px}
+.menuBtn{position:fixed;z-index:12;pointer-events:auto;background:#ffffffe8;color:#1e2440;font-weight:800;font-size:14px;min-height:38px;padding:4px 14px;border-radius:999px;box-shadow:0 3px 10px #0003;opacity:.85}
+.menuBtn:hover{opacity:1}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.imgs{display:grid;gap:8px}
+.irow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px;border:1px dashed var(--line);border-radius:10px;background:#f7fbff}
+.irow.drag{border-color:var(--blue);background:#e8f1ff}
+.irow .th{width:72px;height:46px;border-radius:6px;background:#e4eefb center/cover no-repeat;display:grid;place-items:center;font-size:11px;color:var(--dim)}
+.irow .tx{font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.irow .bt{display:flex;gap:6px}
+.irow button{min-height:36px;padding:4px 10px;font-size:13px;background:#e4eefb;color:var(--ink)}
+.irow button.sel{background:var(--blue);color:#fff}
+</style>
+<header class="hero hero-bl"><div class="art"><svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+<linearGradient id="bS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a74e0"/><stop offset=".55" stop-color="#7cc0ff"/><stop offset="1" stop-color="#d8eeff"/></linearGradient>
+<radialGradient id="bSun"><stop offset="0" stop-color="#fffbe0"/><stop offset=".2" stop-color="#fff3b0" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="bB" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+<linearGradient id="bW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a46a"/><stop offset="1" stop-color="#8a5426"/></linearGradient></defs>
+<rect width="1200" height="600" fill="url(#bS)"/><circle cx="1080" cy="90" r="160" fill="url(#bSun)"/>
+<g class="cl" fill="#fff" opacity=".85"><g><ellipse cx="160" cy="120" rx="70" ry="26"/><ellipse cx="210" cy="104" rx="50" ry="30"/><ellipse cx="250" cy="122" rx="60" ry="22"/></g><g transform="translate(420 40)"><ellipse cx="160" cy="120" rx="60" ry="22"/><ellipse cx="200" cy="106" rx="40" ry="26"/></g></g>
+<g fill="#fff"><ellipse cx="100" cy="560" rx="200" ry="60"/><ellipse cx="380" cy="575" rx="220" ry="55"/><ellipse cx="700" cy="560" rx="240" ry="62"/><ellipse cx="1000" cy="570" rx="240" ry="58"/><ellipse cx="1180" cy="555" rx="160" ry="56"/></g>
+<g fill="#e3eefb"><ellipse cx="240" cy="600" rx="260" ry="30"/><ellipse cx="880" cy="600" rx="320" ry="30"/></g>
+<g class="bob"><g stroke="#ffffffcc" stroke-width="1.5"><path d="M882 251 Q871 305 800 388" fill="none"/><path d="M832 269 Q846 323 820 388" fill="none"/><path d="M864 216 Q862 270 840 388" fill="none"/><path d="M895 284 Q878 338 860 388" fill="none"/><path d="M795 243 Q828 297 880 388" fill="none"/><path d="M921 223 Q891 277 900 388" fill="none"/><path d="M839 305 Q850 359 920 388" fill="none"/><path d="M821 198 Q840 252 800 388" fill="none"/><path d="M945 273 Q902 327 820 388" fill="none"/><path d="M772 277 Q816 331 840 388" fill="none"/><path d="M903 187 Q881 241 860 388" fill="none"/><path d="M892 322 Q876 376 880 388" fill="none"/><path d="M765 212 Q813 266 900 388" fill="none"/><path d="M971 234 Q916 288 920 388" fill="none"/><path d="M792 319 Q826 373 800 388" fill="none"/><path d="M844 165 Q852 219 820 388" fill="none"/><path d="M956 308 Q908 362 840 388" fill="none"/><path d="M730 255 Q795 309 860 388" fill="none"/><path d="M955 185 Q907 239 880 388" fill="none"/><path d="M854 348 Q857 402 900 388" fill="none"/><path d="M770 175 Q815 229 920 388" fill="none"/><path d="M1003 265 Q931 319 800 388" fill="none"/><path d="M739 310 Q800 364 820 388" fill="none"/><path d="M893 147 Q877 201 840 388" fill="none"/><path d="M936 345 Q898 399 860 388" fill="none"/><path d="M711 217 Q785 271 880 388" fill="none"/><path d="M1005 204 Q933 258 900 388" fill="none"/><path d="M797 357 Q829 411 920 388" fill="none"/><path d="M804 141 Q832 195 800 388" fill="none"/><path d="M1009 306 Q935 360 820 388" fill="none"/></g><g><ellipse cx="804" cy="105" rx="30" ry="35" fill="#1e90ff"/><ellipse cx="804" cy="105" rx="30" ry="35" fill="url(#bB)"/><path d="M799 140 L809 140 L804 134Z" fill="#1e90ff"/></g><g><ellipse cx="893" cy="111" rx="30" ry="35" fill="#22d3ee"/><ellipse cx="893" cy="111" rx="30" ry="35" fill="url(#bB)"/><path d="M888 146 L898 146 L893 140Z" fill="#22d3ee"/></g><g><ellipse cx="844" cy="129" rx="30" ry="35" fill="#22d3ee"/><ellipse cx="844" cy="129" rx="30" ry="35" fill="url(#bB)"/><path d="M839 164 L849 164 L844 158Z" fill="#22d3ee"/></g><g><ellipse cx="770" cy="139" rx="30" ry="35" fill="#1e90ff"/><ellipse cx="770" cy="139" rx="30" ry="35" fill="url(#bB)"/><path d="M765 174 L775 174 L770 168Z" fill="#1e90ff"/></g><g><ellipse cx="955" cy="149" rx="30" ry="35" fill="#ffd21f"/><ellipse cx="955" cy="149" rx="30" ry="35" fill="url(#bB)"/><path d="M950 184 L960 184 L955 178Z" fill="#ffd21f"/></g><g><ellipse cx="903" cy="151" rx="30" ry="35" fill="#ffd21f"/><ellipse cx="903" cy="151" rx="30" ry="35" fill="url(#bB)"/><path d="M898 186 L908 186 L903 180Z" fill="#ffd21f"/></g><g><ellipse cx="821" cy="162" rx="30" ry="35" fill="#22d3ee"/><ellipse cx="821" cy="162" rx="30" ry="35" fill="url(#bB)"/><path d="M816 197 L826 197 L821 191Z" fill="#22d3ee"/></g><g><ellipse cx="1005" cy="168" rx="30" ry="35" fill="#ffd21f"/><ellipse cx="1005" cy="168" rx="30" ry="35" fill="url(#bB)"/><path d="M1000 203 L1010 203 L1005 197Z" fill="#ffd21f"/></g><g><ellipse cx="765" cy="176" rx="30" ry="35" fill="#1e90ff"/><ellipse cx="765" cy="176" rx="30" ry="35" fill="url(#bB)"/><path d="M760 211 L770 211 L765 205Z" fill="#1e90ff"/></g><g><ellipse cx="864" cy="180" rx="30" ry="35" fill="#ffd21f"/><ellipse cx="864" cy="180" rx="30" ry="35" fill="url(#bB)"/><path d="M859 215 L869 215 L864 209Z" fill="#ffd21f"/></g><g><ellipse cx="711" cy="181" rx="30" ry="35" fill="#ff8a00"/><ellipse cx="711" cy="181" rx="30" ry="35" fill="url(#bB)"/><path d="M706 216 L716 216 L711 210Z" fill="#ff8a00"/></g><g><ellipse cx="921" cy="187" rx="30" ry="35" fill="#a855f7"/><ellipse cx="921" cy="187" rx="30" ry="35" fill="url(#bB)"/><path d="M916 222 L926 222 L921 216Z" fill="#a855f7"/></g><g><ellipse cx="971" cy="198" rx="30" ry="35" fill="#a855f7"/><ellipse cx="971" cy="198" rx="30" ry="35" fill="url(#bB)"/><path d="M966 233 L976 233 L971 227Z" fill="#a855f7"/></g><g><ellipse cx="795" cy="207" rx="30" ry="35" fill="#1e90ff"/><ellipse cx="795" cy="207" rx="30" ry="35" fill="url(#bB)"/><path d="M790 242 L800 242 L795 236Z" fill="#1e90ff"/></g><g><ellipse cx="882" cy="215" rx="30" ry="35" fill="#ff3b5c"/><ellipse cx="882" cy="215" rx="30" ry="35" fill="url(#bB)"/><path d="M877 250 L887 250 L882 244Z" fill="#ff3b5c"/></g><g><ellipse cx="730" cy="219" rx="30" ry="35" fill="#ff8a00"/><ellipse cx="730" cy="219" rx="30" ry="35" fill="url(#bB)"/><path d="M725 254 L735 254 L730 248Z" fill="#ff8a00"/></g><g><ellipse cx="1003" cy="229" rx="30" ry="35" fill="#a855f7"/><ellipse cx="1003" cy="229" rx="30" ry="35" fill="url(#bB)"/><path d="M998 264 L1008 264 L1003 258Z" fill="#a855f7"/></g><g><ellipse cx="832" cy="233" rx="30" ry="35" fill="#ff8a00"/><ellipse cx="832" cy="233" rx="30" ry="35" fill="url(#bB)"/><path d="M827 268 L837 268 L832 262Z" fill="#ff8a00"/></g><g><ellipse cx="945" cy="237" rx="30" ry="35" fill="#ff3b5c"/><ellipse cx="945" cy="237" rx="30" ry="35" fill="url(#bB)"/><path d="M940 272 L950 272 L945 266Z" fill="#ff3b5c"/></g><g><ellipse cx="772" cy="241" rx="30" ry="35" fill="#ff8a00"/><ellipse cx="772" cy="241" rx="30" ry="35" fill="url(#bB)"/><path d="M767 276 L777 276 L772 270Z" fill="#ff8a00"/></g><g><ellipse cx="895" cy="248" rx="30" ry="35" fill="#2ecc40"/><ellipse cx="895" cy="248" rx="30" ry="35" fill="url(#bB)"/><path d="M890 283 L900 283 L895 277Z" fill="#2ecc40"/></g><g><ellipse cx="839" cy="269" rx="30" ry="35" fill="#ff4fa3"/><ellipse cx="839" cy="269" rx="30" ry="35" fill="url(#bB)"/><path d="M834 304 L844 304 L839 298Z" fill="#ff4fa3"/></g><g><ellipse cx="1009" cy="270" rx="30" ry="35" fill="#a855f7"/><ellipse cx="1009" cy="270" rx="30" ry="35" fill="url(#bB)"/><path d="M1004 305 L1014 305 L1009 299Z" fill="#a855f7"/></g><g><ellipse cx="956" cy="272" rx="30" ry="35" fill="#ff3b5c"/><ellipse cx="956" cy="272" rx="30" ry="35" fill="url(#bB)"/><path d="M951 307 L961 307 L956 301Z" fill="#ff3b5c"/></g><g><ellipse cx="739" cy="274" rx="30" ry="35" fill="#ff4fa3"/><ellipse cx="739" cy="274" rx="30" ry="35" fill="url(#bB)"/><path d="M734 309 L744 309 L739 303Z" fill="#ff4fa3"/></g><g><ellipse cx="792" cy="283" rx="30" ry="35" fill="#ff4fa3"/><ellipse cx="792" cy="283" rx="30" ry="35" fill="url(#bB)"/><path d="M787 318 L797 318 L792 312Z" fill="#ff4fa3"/></g><g><ellipse cx="892" cy="286" rx="30" ry="35" fill="#2ecc40"/><ellipse cx="892" cy="286" rx="30" ry="35" fill="url(#bB)"/><path d="M887 321 L897 321 L892 315Z" fill="#2ecc40"/></g><g><ellipse cx="936" cy="309" rx="30" ry="35" fill="#ff3b5c"/><ellipse cx="936" cy="309" rx="30" ry="35" fill="url(#bB)"/><path d="M931 344 L941 344 L936 338Z" fill="#ff3b5c"/></g><g><ellipse cx="854" cy="312" rx="30" ry="35" fill="#2ecc40"/><ellipse cx="854" cy="312" rx="30" ry="35" fill="url(#bB)"/><path d="M849 347 L859 347 L854 341Z" fill="#2ecc40"/></g><g><ellipse cx="797" cy="321" rx="30" ry="35" fill="#2ecc40"/><ellipse cx="797" cy="321" rx="30" ry="35" fill="url(#bB)"/><path d="M792 356 L802 356 L797 350Z" fill="#2ecc40"/></g>
+<path d="M770 395 L950 395 L935 470 Q860 482 785 470 Z" fill="url(#bW)" stroke="#6b3a14" stroke-width="3"/>
+<g stroke="#6b3a1466" stroke-width="2"><path d="M780 402 L810 470 M810 402 L780 470"/><path d="M798 402 L828 470 M828 402 L798 470"/><path d="M816 402 L846 470 M846 402 L816 470"/><path d="M834 402 L864 470 M864 402 L834 470"/><path d="M852 402 L882 470 M882 402 L852 470"/><path d="M870 402 L900 470 M900 402 L870 470"/><path d="M888 402 L918 470 M918 402 L888 470"/><path d="M906 402 L936 470 M936 402 L906 470"/><path d="M924 402 L954 470 M954 402 L924 470"/></g><rect x="762" y="386" width="196" height="16" rx="8" fill="#f0c28a" stroke="#6b3a14" stroke-width="2"/>
+<g><circle cx="790" cy="372" r="15" fill="#f6d2b8"/><path d="M775 370 Q790 348 805 370 Q790 360 775 370Z" fill="#2a1a12"/><circle cx="785" cy="373" r="2" fill="#222"/><circle cx="795" cy="373" r="2" fill="#222"/></g><g><circle cx="825" cy="372" r="15" fill="#eebf98"/><path d="M810 370 Q825 348 840 370 Q825 360 810 370Z" fill="#4a2c1a"/><circle cx="820" cy="373" r="2" fill="#222"/><circle cx="830" cy="373" r="2" fill="#222"/></g><g><circle cx="860" cy="372" r="15" fill="#e0a77f"/><path d="M845 370 Q860 348 875 370 Q860 360 845 370Z" fill="#161616"/><circle cx="855" cy="373" r="2" fill="#222"/><circle cx="865" cy="373" r="2" fill="#222"/></g><g><circle cx="895" cy="372" r="15" fill="#f3cdb0"/><path d="M880 370 Q895 348 910 370 Q895 360 880 370Z" fill="#6b4423"/><circle cx="890" cy="373" r="2" fill="#222"/><circle cx="900" cy="373" r="2" fill="#222"/></g><g><circle cx="930" cy="372" r="15" fill="#d8996f"/><path d="M915 370 Q930 348 945 370 Q930 360 915 370Z" fill="#3a2418"/><circle cx="925" cy="373" r="2" fill="#222"/><circle cx="935" cy="373" r="2" fill="#222"/></g></g></svg></div><div class="shade"></div><div class="hcont"><span class="kicker">BALLOON QUIZ BATTLE</span>
+<h1 id="sTitle">風船サバイバル</h1>
+<p class="lead">答えは何％？ ズレた数だけ風船が割れる！</p>
+<div class="tsel" id="tsel"><div class="tsh"><h2>どのチームが挑戦する？</h2><button type="button" class="sub" id="bScoreReset">記録をリセット</button></div><div class="tbtns" id="teamBtns"></div></div>
+</div></header>
+<details class="cfgbox"><summary>⚙ 設定（チーム・問題・時間など）</summary>
+<div class="grid">
+  <div class="card">
+    <label for="fTitle">画面のタイトル</label><input id="fTitle">
+    <label for="fTeams">チーム名（1行に1チーム・この順に挑戦）</label><textarea id="fTeams" rows="2"></textarea>
+    <div class="row"><div style="flex:1 1 120px"><label for="fPer">1チームの問題数</label><input id="fPer" type="number" min="1" max="50"></div>
+    <div style="flex:1 1 120px"><label for="fLimit">1問の制限時間（秒・0でなし）</label><input id="fLimit" type="number" min="0" max="120"></div>
+    <div style="flex:1 1 120px"><label for="fStart">最初の風船の数</label><input id="fStart" type="number" min="10" max="200"></div></div>
+    <p class="note" id="teamNote"></p>
+    <label for="fNames">乗る人（1行に1人・最大5人）</label><textarea id="fNames" rows="5"></textarea>
+    <label>スタッフの操作（キーボード）</label>
+    <div class="keys">
+      <span><kbd>Space</kbd></span><span>問題を出す／次へ</span>
+      <span><kbd>0</kbd>〜<kbd>9</kbd></span><span>答えの数字を入力（続けて打つと2けた・3けた）</span>
+      <span><kbd>↑</kbd> <kbd>↓</kbd></span><span>答えを1ずつ増やす・減らす</span>
+      <span><kbd>Enter</kbd></span><span>答えを決定して正解発表</span>
+      <span><kbd>R</kbd></span><span>最初から　<kbd>F</kbd> 全画面　<kbd>Q</kbd> 設定に戻る</span>
+    </div>
+    <p class="note">ゲージをクリックしても答えを入れられます。</p>
+  </div>
+  <div class="card">
+    <label for="fQs">問題（1行に1問：　問題文｜正解の％）</label>
+    <textarea id="fQs" rows="13"></textarea>
+    <label>問題の画像（あれば）</label>
+    <div class="imgs" id="imgList"></div>
+    <p class="note" id="imgNote">写真やイラストを選ぶと、問題の枠に大きく表示されます。行に画像をドラッグ＆ドロップしてもOK。画像はこのブラウザに保存されます。</p>
+    <input type="file" id="imgFile" accept="image/*" class="hide">
+    <p class="note">サンプルは理科・社会の数字の問題です。施設のみんなにアンケートを取って「○○が好きな人は何％？」のような問題にすると盛り上がります。入力内容はこのブラウザに保存されます。</p>
+    <div class="row" style="margin-top:14px"><button class="go hide" id="bStart">スタート！</button><button class="sub" id="bReset">サンプルに戻す</button></div>
+  </div>
+</div>
+</details>
+</section>
+
+<section id="game" class="game hide">
+<style>
+.game{position:fixed;inset:0;overflow:hidden;background:#8fd0ff}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;inset:0;pointer-events:none}
+.ttl{position:absolute;left:1.6vw;top:2vh;font:clamp(15px,1.8vw,24px) "Noto Sans JP",sans-serif;color:#fff;background:linear-gradient(180deg,#ff6fb5,#e0257f);padding:4px 16px 6px;border-radius:10px;box-shadow:0 3px 0 #9a1a58;text-shadow:0 2px 0 #9a1a58}
+.qno{position:absolute;right:1.6vw;top:2vh;font:clamp(14px,1.6vw,22px) "Noto Sans JP",sans-serif;background:#fff;color:var(--ink);padding:4px 16px;border-radius:999px;box-shadow:0 3px 10px #0002}
+.frame{border:clamp(6px,.8vw,12px) solid transparent;border-radius:16px;
+  background:linear-gradient(#fffdf6,#fff3dc) padding-box,repeating-linear-gradient(45deg,#c8945a 0 6px,#8a5a2a 6px 9px,#e0b07a 9px 14px) border-box;box-shadow:0 10px 26px #0004}
+.qp{position:absolute;left:50%;top:7vh;transform:translateX(-50%);width:min(70vw,1100px);padding:2.2vh 28px;text-align:center;transition:opacity .35s,transform .35s}
+.qp.off{opacity:0;transform:translate(-50%,-30px)}
+.qp .qt{font:clamp(24px,3.6vw,56px)/1.25 "Noto Sans JP",sans-serif;color:#1e2440;text-wrap:balance}
+.qimg{display:none}
+.qp.pic{width:min(64vw,44vh*1.78,1040px);padding:0;overflow:hidden;top:4vh}
+.qp.pic .qimg{display:block;aspect-ratio:16/9;max-height:44vh;width:100%;background:#000 center/cover no-repeat}
+.qp.pic .qt{position:absolute;left:0;right:0;bottom:0;padding:5vh 4% 2.4vh;text-align:left;color:#fff;font-size:clamp(22px,3.2vw,50px);
+  background:linear-gradient(180deg,#0000,#000a 55%);-webkit-text-stroke:0;text-shadow:0 2px 0 #0008,0 0 12px #000a}
+.bottom{position:absolute;left:1.6vw;right:1.6vw;bottom:2vh;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(10px,1.4vw,22px);align-items:end}
+.ans{padding:8px 18px 4px;text-align:center;min-width:clamp(130px,14vw,220px)}
+.ans .lab{font-weight:800;font-size:clamp(13px,1.3vw,18px);color:var(--dim)}
+.ans .num{font:clamp(40px,5.4vw,84px)/1 "Noto Sans JP",sans-serif;color:var(--blue)}
+.ans .num small{font-size:.45em}
+.ans.typing .num{animation:tp .5s steps(2) infinite}
+@keyframes tp{50%{color:#7fb0ff}}
+.gw{padding:10px 16px 6px;pointer-events:auto}
+.gq{font:clamp(15px,1.6vw,24px) "Noto Sans JP",sans-serif;margin-bottom:6px;color:#1e2440;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gauge{position:relative;height:clamp(40px,6vh,70px);border-radius:6px;cursor:pointer;
+  background:repeating-linear-gradient(90deg,#00000055 0 2px,transparent 2px 1%),linear-gradient(180deg,#3a2a1c,#20160d);box-shadow:inset 0 3px 8px #000a}
+.gfill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px 0 0 6px;
+  background:repeating-linear-gradient(90deg,#00000033 0 2px,transparent 2px 1%),linear-gradient(90deg,#ffe066,#ffb21f 40%,#ff6a1f 70%,#e2261b)}
+.mark{position:absolute;top:-14px;bottom:-4px;width:4px;margin-left:-2px;background:var(--blue);box-shadow:0 0 8px #2f7cff;transition:left .15s}
+.mark::before{content:"";position:absolute;left:50%;top:-4px;transform:translateX(-50%);border:11px solid transparent;border-top:14px solid var(--blue);border-bottom:0}
+.needle{position:absolute;top:-8px;bottom:-8px;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 0 2px var(--red),0 0 14px var(--red);opacity:0}
+.needle span{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font:clamp(24px,3vw,46px)/1 "Noto Sans JP",sans-serif;color:var(--red);text-shadow:0 3px 0 #fff,0 0 10px #fff;white-space:nowrap}
+.ticks{display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:var(--dim);margin-top:2px}
+.left{position:relative;width:clamp(110px,10vw,160px);aspect-ratio:.82;display:grid;place-items:center;align-content:center;color:#fff;text-align:center;
+  background:radial-gradient(circle at 35% 30%,#ffc2e2,#ff4fa3 45%,#c51a72);border-radius:50% 50% 48% 48%/55% 55% 45% 45%;box-shadow:inset -8px -10px 18px #0003,0 8px 20px #c51a7266}
+.left::after{content:"";position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);border:8px solid transparent;border-bottom:12px solid #c51a72;border-top:0}
+.left .l1{font:clamp(14px,1.5vw,22px) "Noto Sans JP",sans-serif;color:#fff;text-shadow:0 2px 0 #9a1a58}
+.left .l2{font:clamp(36px,4.4vw,70px)/1 "Noto Sans JP",sans-serif;color:var(--yel);text-shadow:0 3px 0 #9a1a58,0 0 10px #9a1a58}
+.left.hit{animation:hit .3s}
+@keyframes hit{50%{transform:scale(1.12)}}
+.res{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);text-align:center;opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.res.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.res .r1{font:clamp(48px,8vw,130px)/1 "Noto Sans JP",sans-serif;color:#fff;-webkit-text-stroke:5px var(--red);paint-order:stroke;text-shadow:0 8px 0 #7a0a00}
+.res .r2{margin-top:10px;display:inline-block;background:#fff;border-radius:999px;padding:6px 22px;font:clamp(20px,2.6vw,40px) "Noto Sans JP",sans-serif;color:var(--red);box-shadow:0 6px 16px #0004}
+.res.just .r1{-webkit-text-stroke-color:#d18a00;text-shadow:0 8px 0 #8a5a00,0 0 40px #ffe066}
+.res.just .r2{color:#c47a00}
+.btm{position:absolute;right:1.6vw;top:9vh;width:clamp(70px,7.5vw,120px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;--p:1;background:conic-gradient(var(--blue) calc(var(--p)*1turn),#dfe8f7 0);box-shadow:0 6px 16px #0003;transition:opacity .3s}
+.btm span{width:80%;aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--ink);font:900 clamp(28px,3.2vw,52px) "Noto Sans JP",sans-serif}
+.btm.hot{background:conic-gradient(var(--red) calc(var(--p)*1turn),#ffd9d6 0);animation:bp .5s ease-in-out infinite alternate}
+.btm.hot span{color:var(--red)}
+@keyframes bp{to{transform:scale(1.1);box-shadow:0 0 26px #e2261b88}}
+.btm.off{opacity:0}
+.staff{position:absolute;right:1vw;top:7vh;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:46vw;pointer-events:auto;opacity:0;transition:opacity .2s;background:#ffffffee;padding:8px;border-radius:14px}
+.staff:hover,.staff:focus-within{opacity:1}
+.staff input{width:90px;min-height:40px}
+.staff button{background:#eef3fb;color:var(--ink);font-size:14px;min-height:40px;padding:4px 12px}
+.staff .k{background:var(--blue);color:#fff;font-weight:800}
+.shake{animation:shk .45s}
+@keyframes shk{0%,100%{transform:translate(0)}25%{transform:translate(-10px,5px)}50%{transform:translate(9px,-6px)}75%{transform:translate(-6px,3px)}}
+</style>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="ttl" id="gTitle" style="left:calc(1.6vw + 104px)"></div><div class="qno" id="qno"></div>
+  <div class="qp frame off" id="qp"><div class="qimg" id="qimg"></div><div class="qt" id="qt"></div></div>
+  <div class="btm off" id="btm"><span id="btmN">20</span></div>
+  <div class="res" id="res"><div class="r1" id="r1"></div><div class="r2" id="r2"></div></div>
+  <div class="bottom">
+    <div class="ans frame" id="ansBox"><div class="lab">みんなの答え</div><div class="num"><span id="ansN">50</span><small>%</small></div></div>
+    <div class="gw frame"><div class="gq" id="gq"></div>
+      <div class="gauge" id="gauge"><div class="gfill" id="gfill"></div><div class="mark" id="mark"></div><div class="needle" id="needle"><span id="needleN"></span></div></div>
+      <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
+    <div class="left" id="left"><div class="l1">残り</div><div class="l2" id="leftN">100</div></div>
+  </div>
+  <div class="staff" id="staff"><input id="sIn" type="number" min="0" max="100" aria-label="答え"><button class="k" data-k="set">入力</button><button class="k" data-k="enter">決定</button><button data-k="go">問題／次へ</button><button data-k="restart">最初から</button><button data-k="fs">全画面</button><button data-k="quit">設定に戻る</button></div>
+</div>
+</section>
+
+<div id="ov" class="ov hide">
+<style>
+.ov{position:fixed;inset:0;display:grid;place-items:center;text-align:center;z-index:10;padding:20px}
+.ov .big{font-family:"Noto Sans JP",sans-serif;font-size:clamp(52px,11vw,160px);line-height:1}
+.ov.start,.ov.ready{background:#ffffffb8;backdrop-filter:blur(3px)}.ov.start .big,.ov.ready .big{color:var(--pink);text-shadow:0 6px 0 #ffd0e6}
+.ov.over{background:#1e1008cc;color:#fff}.ov.over .big{color:#fff;text-shadow:0 7px 0 #7a0a00,0 0 30px #ff3b00}
+.ov.goal{background:radial-gradient(ellipse,#fff0 30%,#fffa 100%)}.ov.goal .big{color:var(--yel);text-shadow:0 7px 0 #c46a00,0 0 30px #fff}
+.ov .msg{font-size:clamp(20px,2.6vw,34px);font-weight:800;margin-top:14px}
+.ov .hint{margin-top:22px;font-size:15px;font-weight:800;display:inline-block;background:#fffd;color:var(--ink);padding:6px 16px;border-radius:999px}
+.conf{position:fixed;top:-24px;width:12px;height:18px;z-index:11;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+</style>
+<div><div class="big" id="ovBig"></div><div class="msg" id="ovMsg"></div><div class="hint" id="ovHint"></div></div>
+</div>
+
+<button class="menuBtn hide" id="menuBtn" style="left:1.6vw;top:2vh">◀ メニュー</button>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const SAMPLE={title:'風船サバイバル',limit:20,start:100,teams:'Aチーム\nBチーム',per:10,names:'1番\n2番\n3番\n4番\n5番',qs:
+`地球の表面のうち、海の割合は約何％？｜71
+空気のうち、酸素の割合は約何％？｜21
+空気のうち、窒素の割合は約何％？｜78
+日本の国土のうち、森林の割合は約何％？｜67
+1日（24時間）のうち、8時間は何％？｜33
+1年（365日）のうち、土曜と日曜を合わせると約何％？｜29
+月の重力は、地球の重力の約何％？｜17
+人の体（大人）のうち、水分の割合は約何％？｜60
+1時間のうち、15分は何％？｜25
+1週間のうち、平日（月〜金）は約何％？｜71
+太陽系の8つの惑星のうち、地球より大きい惑星は何％？｜50
+1年の12か月のうち、31日まである月は約何％？｜58
+トランプ52枚（ジョーカーなし）のうち、絵札（J・Q・K）は約何％？｜23
+地球にある水のうち、海水の割合は約何％？｜97
+日本の国土のうち、北海道の面積は約何％？｜22
+月の直径は、地球の直径の約何％？｜27
+アルファベット26文字のうち、母音（A・E・I・O・U）は約何％？｜19
+1分のうち、12秒は何％？｜20
+サイコロを1回ふって、1の目が出る確率は約何％？｜17
+1kmのうち、300mは何％？｜30`};
+let cfg=null;try{cfg=JSON.parse(localStorage.getItem('balloon-cfg')||'null')}catch(e){}
+cfg=Object.assign({},SAMPLE,cfg||{});
+try{if(!localStorage.getItem('balloon-add10')){if(!/北海道の面積/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n人の体（大人）のうち、水分の割合は約何％？｜60\n1時間のうち、15分は何％？｜25\n1週間のうち、平日（月〜金）は約何％？｜71\n太陽系の8つの惑星のうち、地球より大きい惑星は何％？｜50\n1年の12か月のうち、31日まである月は約何％？｜58\nトランプ52枚（ジョーカーなし）のうち、絵札（J・Q・K）は約何％？｜23\n地球にある水のうち、海水の割合は約何％？｜97\n日本の国土のうち、北海道の面積は約何％？｜22\n月の直径は、地球の直径の約何％？｜27\nアルファベット26文字のうち、母音（A・E・I・O・U）は約何％？｜19';localStorage.setItem('balloon-add10','1')}
+  if(!localStorage.getItem('balloon-add3')){if(!/1kmのうち、300m/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n1分のうち、12秒は何％？｜20\nサイコロを1回ふって、1の目が出る確率は約何％？｜17\n1kmのうち、300mは何％？｜30';localStorage.setItem('balloon-add3','1')}}catch(e){}
+function fill(){$('fLimit').value=cfg.limit;$('fTitle').value=cfg.title;$('fStart').value=cfg.start;$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fNames').value=cfg.names;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}
+function read(){const s=parseInt($('fStart').value,10);const pp=parseInt($('fPer').value,10),lm=parseInt($('fLimit').value,10);cfg={limit:clamp(isNaN(lm)?20:lm,0,120),title:$('fTitle').value.trim()||SAMPLE.title,teams:$('fTeams').value,per:clamp(isNaN(pp)?10:pp,1,50),start:clamp(isNaN(s)?100:s,10,200),names:$('fNames').value,qs:$('fQs').value};
+  try{localStorage.setItem('balloon-cfg',JSON.stringify(cfg))}catch(e){}}
+const parseQs=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split(/[|｜]/).map(s=>s.trim())).filter(p=>p.length>=2&&p[0]&&!isNaN(parseFloat(p[1].replace(/[％%]/,'')))).map(p=>({q:p[0],a:Math.round(clamp(parseFloat(p[1].replace(/[％%]/,'')),0,100))}));
+let IMGS={};try{IMGS=JSON.parse(localStorage.getItem('balloon-imgs')||'{}')}catch(e){IMGS={}}
+function saveImgs(){try{localStorage.setItem('balloon-imgs',JSON.stringify(IMGS));$('imgNote').textContent='写真やイラストを選ぶと、問題の枠に大きく表示されます。行に画像をドラッグ＆ドロップしてもOK。画像はこのブラウザに保存されます。';return true}
+  catch(e){$('imgNote').textContent='⚠ 保存できる容量をこえました。画像を減らすか、小さい画像にしてください（今回のプレイ中は表示されます）。';return false}}
+function shrink(file){return new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=960,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8))};im.onerror=ng;im.src=r.result};r.onerror=ng;r.readAsDataURL(file)})}
+let pickFor=null;
+function renderImgs(){const qs=parseQs($('fQs').value),box=$('imgList');box.textContent='';
+  qs.forEach((q,i)=>{const row=document.createElement('div');row.className='irow';const th=document.createElement('div');th.className='th';
+    if(IMGS[q.q])th.style.backgroundImage=`url("${IMGS[q.q]}")`;else th.textContent='画像なし';
+    const tx=document.createElement('div');tx.className='tx';tx.textContent=`第${i+1}問　${q.q}`;
+    const bt=document.createElement('div');bt.className='bt';const b1=document.createElement('button');b1.type='button';b1.className='sel';b1.textContent=IMGS[q.q]?'変更':'画像を選ぶ';
+    b1.onclick=()=>{pickFor=q.q;$('imgFile').value='';$('imgFile').click()};bt.appendChild(b1);
+    if(IMGS[q.q]){const b2=document.createElement('button');b2.type='button';b2.textContent='削除';b2.onclick=()=>{delete IMGS[q.q];saveImgs();renderImgs()};bt.appendChild(b2)}
+    row.ondragover=e=>{e.preventDefault();row.classList.add('drag')};row.ondragleave=()=>row.classList.remove('drag');
+    row.ondrop=async e=>{e.preventDefault();row.classList.remove('drag');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){IMGS[q.q]=await shrink(f);saveImgs();renderImgs()}};
+    row.append(th,tx,bt);box.appendChild(row)})}
+$('imgFile').addEventListener('change',async()=>{const f=$('imgFile').files[0];if(!f||!pickFor)return;try{IMGS[pickFor]=await shrink(f);saveImgs();renderImgs()}catch(e){}});
+let rt=0;$('fQs').addEventListener('input',()=>{clearTimeout(rt);rt=setTimeout(renderImgs,300)});
+function teamNote(){const t=$('fTeams').value.split('\n').map(s=>s.trim()).filter(Boolean).length||1,p=parseInt($('fPer').value,10)||10,n=parseQs($('fQs').value).length,need=t*p;
+  $('teamNote').textContent=n>=need?`${t}チーム × ${p}問 ＝ ${need}問を使います（問題は上から順に、チームごとに分けて出ます）`:`⚠ 問題が足りません：${need}問必要ですが、今は${n}問です。足りない分、後のチームの問題数が少なくなります`;
+  $('teamNote').style.color=n>=need?'':'#c4160d'}
+['fTeams','fPer','fQs'].forEach(id=>$(id).addEventListener('input',teamNote));
+fill();renderImgs();teamNote();
+$('fTitle').addEventListener('input',()=>{$('sTitle').textContent=$('fTitle').value||SAMPLE.title});
+$('bReset').addEventListener('click',()=>{cfg=Object.assign({},SAMPLE);fill();renderImgs();teamNote();try{localStorage.removeItem('balloon-cfg')}catch(e){}});
+$('bStart').addEventListener('click',startGame);
+
+/* ---------- sound ---------- */
+let ac=null,nbuf=null;
+function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function nb(){if(!nbuf){const a=A(),n=a.sampleRate;nbuf=a.createBuffer(1,n,a.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}return nbuf}
+function tone(f,d,type,v,t0,f2){const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(t0||0);o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,freq,v,type){const a=A();if(!a)return;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;s.buffer=nb();f.type=type||'bandpass';f.frequency.value=freq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
+const S={alarm:()=>{tone(988,.1,'square',.18);tone(988,.1,'square',.18,.15)},pop:()=>{noise(.08,2500,.5,'highpass');tone(600+Math.random()*300,.06,'triangle',.15,0,200)},
+  key:()=>tone(1200,.04,'square',.06),tick:()=>tone(1400,.03,'square',.05),snare:()=>noise(.06,1800,.18,'highpass'),
+  reveal:()=>{noise(.6,6000,.2,'highpass');tone(880,.3,'triangle',.25);tone(1320,.4,'triangle',.2,.08)},
+  just:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.35,'triangle',.25,i*.09)),
+  sad:()=>{tone(392,.25,'triangle',.2);tone(330,.25,'triangle',.2,.22);tone(262,.5,'triangle',.2,.44)},
+  fall:()=>tone(900,1.6,'sine',.3,0,90),crash:()=>{noise(1.4,300,.9,'lowpass');tone(60,1,'sine',.5,0,30)},
+  goal:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.35,'triangle',.25,i*.12))};
+
+/* ---------- people (original illustrations) ---------- */
+const SKIN=['#f6d2b8','#eebf98','#e0a77f','#f3cdb0','#d8996f'],HAIR=['#2a1a12','#4a2c1a','#161616','#6b4423','#3a2418'];
+const SHIRT=['#2f7cff','#22c55e','#f5b400','#ff8a00','#ff3b5c'];
+const HAIRS=['M36 42 C34 20 50 13 62 15 C78 15 89 26 85 44 C80 31 70 27 60 29 C50 29 42 34 36 42Z',
+ 'M35 46 C30 18 52 11 62 13 C80 14 91 28 85 48 L88 76 L78 72 L80 40 C70 30 50 30 42 40 L42 72 L32 76Z',
+ 'M36 41 L37 24 L45 28 L49 13 L57 23 L63 10 L70 23 L78 14 L80 29 L87 27 L84 43 C76 32 46 32 36 41Z',
+ 'M34 52 C29 22 48 13 60 13 C77 13 92 23 86 52 L86 62 L80 62 L80 37 C68 33 52 33 40 37 L40 62 L34 62Z'];
+function personSVG(i,scared){const sk=SKIN[i%5],hr=HAIR[(i*3)%5],hs=HAIRS[i%4],c=SHIRT[i%5];
+  const mouth=scared?'<ellipse cx="60" cy="59" rx="5" ry="4.5" fill="#7a3428"/>':'<path d="M53 58 Q60 63.5 67 58" stroke="#7a3428" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  const brow=scared?'<path d="M46 37 Q51 40 56 39" stroke="'+hr+'" stroke-width="2.2" fill="none"/><path d="M64 39 Q69 40 74 37" stroke="'+hr+'" stroke-width="2.2" fill="none"/>':'<path d="M46 40 Q51 37 56 40" stroke="'+hr+'" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M64 40 Q69 37 74 40" stroke="'+hr+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 112"><defs><linearGradient id="s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+ <path d="M16 112 C16 84 33 73 60 73 C87 73 104 84 104 112Z" fill="${c}"/><path d="M16 112 C16 84 33 73 60 73 C87 73 104 84 104 112Z" fill="url(#s)"/>
+ <rect x="52" y="59" width="16" height="17" rx="6" fill="${sk}"/><path d="M49 73 L60 86 L71 73 L66 73 L60 80 L54 73Z" fill="#fff"/>
+ <ellipse cx="37" cy="46" rx="4.5" ry="6.5" fill="${sk}"/><ellipse cx="83" cy="46" rx="4.5" ry="6.5" fill="${sk}"/>
+ <ellipse cx="60" cy="44" rx="23.5" ry="25.5" fill="${sk}"/><path d="${hs}" fill="${hr}"/>${brow}
+ <ellipse cx="51" cy="47" rx="3.1" ry="3.8" fill="#24160f"/><ellipse cx="69" cy="47" rx="3.1" ry="3.8" fill="#24160f"/><circle cx="52" cy="45.6" r="1.1" fill="#fff"/><circle cx="70" cy="45.6" r="1.1" fill="#fff"/>
+ <ellipse cx="45" cy="55" rx="4.2" ry="2.4" fill="#ff7a7a" opacity=".35"/><ellipse cx="75" cy="55" rx="4.2" ry="2.4" fill="#ff7a7a" opacity=".35"/>${mouth}</svg>`}
+const PIMG=[[],[]];for(let i=0;i<5;i++)for(let s=0;s<2;s++){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(personSVG(i,s));PIMG[s][i]=im}
+
+/* ---------- scene ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let W=800,H=450;
+function resize(){const d=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',()=>{if(!$('game').classList.contains('hide'))resize()});
+const BCOL=['#ff3b5c','#ff8a00','#ffd21f','#2ecc40','#1e90ff','#a855f7','#ff4fa3','#22d3ee','#84cc16','#f43f5e'];
+let balloons=[],parts=[],clouds=[],alt=1,fallV=0,fallY=0,shakeT=0;
+function buildBalloons(n){balloons=[];for(let i=0;i<n;i++){const r=Math.sqrt((i+.5)/n),th=i*2.39996;
+  balloons.push({u:Math.cos(th)*r,v:Math.sin(th)*r*.92,z:Math.random(),c:BCOL[Math.floor(Math.random()*BCOL.length)],ph:Math.random()*6.3,rim:Math.random()*2-1,alive:true})}
+  balloons.sort((a,b)=>a.z-b.z)}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=k<0?0:255,t=Math.abs(k);r=r+(f-r)*t;g=g+(f-g)*t;b=b+(f-b)*t;return `rgb(${r|0},${g|0},${b|0})`}
+const mixC=(c1,c2,k)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),x=p(c1),y=p(c2);return `rgb(${x.map((v,i)=>v+(y[i]-v)*k|0).join(',')})`};
+function drawGround(gy,t){
+  cx.fillStyle='#b99a7c';cx.beginPath();cx.moveTo(0,gy+H*.02);for(let i=0;i<=24;i++){const x=i/24*W;cx.lineTo(x,gy-H*(.04+rnd(i)*.05)+(rnd(i+40)>.7?-H*.04:0))}cx.lineTo(W,gy+H*.4);cx.lineTo(0,gy+H*.4);cx.closePath();cx.fill();
+  cx.fillStyle='rgba(255,235,210,.35)';cx.fillRect(0,gy-H*.05,W,H*.08);
+  let g=cx.createLinearGradient(0,gy,0,gy+H*.4);g.addColorStop(0,'#a8643a');g.addColorStop(1,'#3a1a0c');cx.fillStyle=g;cx.fillRect(W*.2,gy+H*.02,W*.6,H*1.5);
+  g=cx.createLinearGradient(0,gy+H*.15,0,gy+H*.45);g.addColorStop(0,'#2a1206');g.addColorStop(1,'#120600');cx.fillStyle=g;cx.beginPath();cx.ellipse(W/2,gy+H*.42,W*.24,H*.26,0,0,7);cx.fill();cx.fillRect(W*.26,gy+H*.42,W*.48,H*1.5);
+  const wall=side=>{const x0=side<0?0:W,dir=side<0?1:-1;cx.beginPath();cx.moveTo(x0,gy);
+    for(let i=0;i<=14;i++){const y=gy+i*H*.03,x=x0+dir*W*(.26-i*.006+rnd(i*7+(side>0?50:0))*.05);cx.lineTo(x,y)}cx.lineTo(x0+dir*W*.17,gy+H*1.5);cx.lineTo(x0,gy+H*1.5);cx.closePath();
+    const gg=cx.createLinearGradient(0,gy,0,gy+H*.45);gg.addColorStop(0,'#c97a3c');gg.addColorStop(.5,'#9a5228');gg.addColorStop(1,'#5a2c14');cx.fillStyle=gg;cx.fill();
+    cx.strokeStyle='rgba(80,35,10,.35)';cx.lineWidth=2;for(let k=1;k<7;k++){const y=gy+H*(.02+k*.055);cx.beginPath();cx.moveTo(x0,y);cx.lineTo(x0+dir*W*(.24-k*.01),y+H*.01);cx.stroke()}
+    cx.fillStyle='rgba(255,220,170,.35)';cx.beginPath();cx.moveTo(x0,gy);cx.lineTo(x0+dir*W*.29,gy);cx.lineTo(x0+dir*W*.27,gy+H*.03);cx.lineTo(x0,gy+H*.03);cx.closePath();cx.fill()};
+  wall(-1);wall(1);
+  for(let k=0;k<4;k++){const y=gy+H*(.26+k*.04),a=.18+.06*Math.sin(t*.5+k);cx.fillStyle=`rgba(255,245,235,${a})`;cx.beginPath();cx.ellipse(W/2+Math.sin(t*.2+k)*W*.05,y,W*.42,H*.05,0,0,7);cx.fill()}}
+function drawCloudSea(cy,t){/* a thick layer of cloud the basket sinks through */
+  const top=cy,bot=cy+H*.42;if(bot<-H*.1||top>H*1.1)return;
+  let g=cx.createLinearGradient(0,top,0,bot);g.addColorStop(0,'#ffffff');g.addColorStop(.6,'#eef5ff');g.addColorStop(1,'#d6e4f5');cx.fillStyle=g;cx.fillRect(0,top+H*.04,W,bot-top-H*.06);
+  for(let i=-1;i<=20;i++){const x=((i/18)*W+t*8)%(W*1.17)-W*.06,r=W*(.05+rnd(i+3)*.04);
+    cx.fillStyle='#d9e6f6';cx.beginPath();cx.ellipse(x,top+H*.05,r,r*.55,0,0,7);cx.fill();
+    cx.fillStyle='#fff';cx.beginPath();cx.ellipse(x-r*.08,top+H*.035-rnd(i)*H*.02,r*.95,r*.5,0,0,7);cx.fill();
+    cx.fillStyle='#cfdcee';cx.beginPath();cx.ellipse(x+r*.3,bot-H*.02+rnd(i+9)*H*.02,r,r*.45,0,0,7);cx.fill()}}
+function drawBG(t){
+  const a=alt,gy=H*(.6+a*1.55),cy=H*(.8+(a-1)*1.5);
+  let g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,mixC('#1d5fc4','#4aa8f0',1-a));g.addColorStop(.6,mixC('#6fb8ff','#a8dcff',1-a));g.addColorStop(1,mixC('#cfe8ff','#ffe7c2',1-a));cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  const sx=W*.82,sy=H*(.1+(1-a)*.06);g=cx.createRadialGradient(sx,sy,0,sx,sy,H*.35);g.addColorStop(0,'rgba(255,255,240,.95)');g.addColorStop(.12,'rgba(255,250,210,.7)');g.addColorStop(1,'rgba(255,240,200,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  for(const c of clouds){c.x+=c.s*.016;if(c.x>1.25)c.x=-.25;const x=c.x*W,y=c.y*H+(1-a)*H*.5*c.d-(a)*H*.05,s=c.r*H;if(y>H+s)continue;cx.fillStyle=`rgba(255,255,255,${c.a})`;
+    for(let k=0;k<5;k++){cx.beginPath();cx.ellipse(x+(k-2)*s*.55,y-Math.sin(k*1.3)*s*.25,s*.6,s*.38,0,0,7);cx.fill()}}
+  if(gy<H*1.2)drawGround(gy,t);
+  drawCloudSea(cy,t);
+  V.fog=clamp(1-Math.abs(H*.66-(cy+H*.2))/(H*.32),0,1)}
+const V={fog:0};
+function basketPos(t){const by=lerp(H*.74,H*.62,alt)+Math.sin(t*1.1)*H*.006+fallY;return {bx:W/2+Math.sin(t*.7)*W*.006,by}}
+function drawBalloon(x,y,R,c){const g=cx.createRadialGradient(x-R*.35,y-R*.45,R*.08,x,y,R*1.25);g.addColorStop(0,shade(c,.75));g.addColorStop(.35,c);g.addColorStop(1,shade(c,-.45));
+  cx.fillStyle=g;cx.beginPath();cx.ellipse(x,y,R,R*1.18,0,0,7);cx.fill();
+  cx.fillStyle=shade(c,-.3);cx.beginPath();cx.moveTo(x,y+R*1.12);cx.lineTo(x-R*.16,y+R*1.32);cx.lineTo(x+R*.16,y+R*1.32);cx.closePath();cx.fill();
+  cx.fillStyle='rgba(255,255,255,.55)';cx.beginPath();cx.ellipse(x-R*.38,y-R*.5,R*.16,R*.3,-.5,0,7);cx.fill()}
+function drawScene(t){
+  drawBG(t);
+  const {bx,by}=basketPos(t),bw=Math.min(W*.36,H*.75),bh=H*.13,R=H*.034,ccx=bx,ccy=by-bh*.5-H*.3,RX=Math.min(W*.27,H*.62),RY=H*.19;
+  /* strings */
+  cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=1;
+  for(const b of balloons){if(!b.alive)continue;const x=ccx+b.u*RX+Math.sin(t*.8+b.ph)*3,y=ccy+b.v*RY+Math.sin(t*1.3+b.ph)*3,r=R*(.85+.3*b.z);
+    cx.beginPath();cx.moveTo(x,y+r*1.3);cx.quadraticCurveTo((x+bx+b.rim*bw*.35)/2+Math.sin(t+b.ph)*4,(y+by)/2,bx+b.rim*bw*.38,by-bh*.5);cx.stroke()}
+  /* balloons */
+  for(const b of balloons){if(!b.alive)continue;const x=ccx+b.u*RX+Math.sin(t*.8+b.ph)*3,y=ccy+b.v*RY+Math.sin(t*1.3+b.ph)*3;b.x=x;b.y=y;drawBalloon(x,y,R*(.85+.3*b.z),b.c)}
+  /* basket ropes */
+  cx.strokeStyle='#6b4423';cx.lineWidth=3;[-.42,.42].forEach(k=>{cx.beginPath();cx.moveTo(bx+k*bw,by-bh*.5);cx.lineTo(bx+k*bw*.6,by-bh*.5-H*.09);cx.stroke()});
+  /* people */
+  const scared=st==='reveal'||st==='pop'||st==='falling'?1:0,n=Math.min(5,names.length),pw=bw*.9/5;
+  for(let i=0;i<n;i++){const im=PIMG[scared][i];if(!im.complete)continue;const px=bx-bw*.45+pw*(i+.5)+(5-n)*pw*.5,ph=pw*112/120,bob=Math.sin(t*2+i)*2+(scared?Math.sin(t*25+i)*1.2:0);
+    cx.drawImage(im,px-pw*.5,by-bh*.5-ph*.82+bob,pw,ph)}
+  /* basket body */
+  cx.save();cx.beginPath();cx.moveTo(bx-bw*.5,by-bh*.5);cx.lineTo(bx+bw*.5,by-bh*.5);cx.lineTo(bx+bw*.44,by+bh*.5);cx.quadraticCurveTo(bx,by+bh*.62,bx-bw*.44,by+bh*.5);cx.closePath();
+  let g=cx.createLinearGradient(0,by-bh*.5,0,by+bh*.5);g.addColorStop(0,'#d9a066');g.addColorStop(1,'#8a5426');cx.fillStyle=g;cx.fill();cx.clip();
+  cx.lineWidth=2;cx.strokeStyle='rgba(90,50,20,.45)';for(let x=-bw;x<bw;x+=10){cx.beginPath();cx.moveTo(bx+x,by-bh*.5);cx.lineTo(bx+x+bh,by+bh*.6);cx.stroke();cx.beginPath();cx.moveTo(bx+x+bh,by-bh*.5);cx.lineTo(bx+x,by+bh*.6);cx.stroke()}
+  cx.strokeStyle='rgba(255,230,190,.25)';for(let y=by-bh*.5;y<by+bh*.6;y+=7){cx.beginPath();cx.moveTo(bx-bw,y);cx.lineTo(bx+bw,y);cx.stroke()}
+  cx.restore();
+  g=cx.createLinearGradient(0,by-bh*.6,0,by-bh*.38);g.addColorStop(0,'#f0c28a');g.addColorStop(1,'#7a4a20');cx.fillStyle=g;cx.beginPath();cx.roundRect(bx-bw*.52,by-bh*.6,bw*1.04,bh*.22,8);cx.fill();
+  cx.strokeStyle='rgba(90,50,20,.5)';cx.lineWidth=2;for(let x=-bw*.5;x<bw*.5;x+=12){cx.beginPath();cx.moveTo(bx+x,by-bh*.6);cx.lineTo(bx+x+8,by-bh*.38);cx.stroke()}
+  /* sandbag */
+  cx.fillStyle='#c9b48a';cx.beginPath();cx.ellipse(bx-bw*.5,by,bw*.045,bh*.22,0,0,7);cx.fill();cx.strokeStyle='#6b4423';cx.beginPath();cx.moveTo(bx-bw*.5,by-bh*.22);cx.lineTo(bx-bw*.47,by-bh*.45);cx.stroke();
+  /* pop particles */
+  parts=parts.filter(p=>(p.l-=1/60)>0);
+  for(const p of parts){if(p.ring){cx.strokeStyle=`rgba(255,255,255,${p.l*2})`;cx.lineWidth=3;cx.beginPath();cx.arc(p.x,p.y,(1-p.l*2)*R*2.4+R*.5,0,7);cx.stroke();continue}
+    p.x+=p.vx/60;p.y+=p.vy/60;p.vy+=H*.6/60;cx.fillStyle=p.c;cx.globalAlpha=clamp(p.l*2,0,1);cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+p.s,p.y+p.s*.3);cx.lineTo(p.x+p.s*.3,p.y+p.s);cx.closePath();cx.fill();cx.globalAlpha=1}
+}
+function popOne(){const alive=balloons.filter(b=>b.alive);if(!alive.length)return false;const b=alive[Math.floor(Math.random()*alive.length)];b.alive=false;S.pop();
+  const R=H*.034;parts.push({x:b.x,y:b.y,ring:1,l:.5});for(let k=0;k<7;k++){const a=Math.random()*6.3,v=H*(.3+Math.random()*.5);parts.push({x:b.x,y:b.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:b.c,s:R*(.25+Math.random()*.3),l:.7})}
+  left--;$('leftN').textContent=left;const L=$('left');L.classList.remove('hit');void L.offsetWidth;L.classList.add('hit');return true}
+
+/* ---------- game ---------- */
+let st='off',T=0,Q=[],qi=0,left=100,ans=50,typed='',lastKey=0,needle=0,popQ=0,popT=0,raf=0,last=0,names=[],lastTickV=0,lastSnare=0;
+function startGame(t0){read();ALLQ=parseQs(cfg.qs);if(!ALLQ.length){$('fQs').focus();return}
+  TEAMS=cfg.teams.split('\n').map(s=>s.trim()).filter(Boolean);if(!TEAMS.length)TEAMS=['チーム'];
+  names=cfg.names.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,5);if(!names.length)names=['1番'];
+  try{document.activeElement&&document.activeElement.blur()}catch(e){}
+  A();$('setup').classList.add('hide');$('game').classList.remove('hide');$('menuBtn').classList.remove('hide');$('gTitle').textContent=cfg.title;resize();
+  clouds=Array.from({length:7},(_,i)=>({d:.5+Math.random(),x:Math.random(),y:.06+Math.random()*.4,r:.05+Math.random()*.06,s:.004+Math.random()*.008,a:.6+Math.random()*.3}));
+  cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);ti=clamp(t0|0,0,TEAMS.length-1);teamStart()}
+let ALLQ=[],TEAMS=[],ti=0,scores=[],SCORES=[];
+const scoreText=s=>`風船 ${s.left}個`;
+function restart(){teamStart()}
+function teamStart(){Q=ALLQ.slice(ti*cfg.per,(ti+1)*cfg.per);if(!Q.length)Q=ALLQ.slice(0,cfg.per);
+  qi=0;left=cfg.start;alt=1;fallV=0;fallY=0;buildBalloons(cfg.start);$('leftN').textContent=left;hideRes();$('gTitle').textContent=TEAMS[ti];
+  st='start';overlay('start',`${TEAMS[ti]}の挑戦！`,`風船 ${cfg.start}個からスタート！　全${Q.length}問`,'スペースキーで第1問へ')}
+function teamEnd(fell){SCORES[ti]={left:fell?0:left,fell};const nx=nextUnplayed();
+  if(nx>=0){st='teamend';overlay(fell?'over':'goal',`${TEAMS[ti]} 終了！`,fell?`第${qi+1}問で風船が全部割れた…　記録：0個`:`風船 ${left}個 を守りきった！`,`スペースで次の ${TEAMS[nx]} へ　／　Q でメニュー`)}
+  else finalResult()}
+function finalResult(){st='final';const best=Math.max(...TEAMS.map((_,i)=>SCORES[i]?SCORES[i].left:0)),wins=TEAMS.filter((_,i)=>(SCORES[i]?SCORES[i].left:0)===best);S.goal();confetti();
+  overlay('goal',wins.length>1?'引き分け！':`${wins[0]} の勝ち！`,TEAMS.map((t,i)=>`${t}：${SCORES[i]?SCORES[i].left:0}個`).join('　／　'),'スペースでメニューへ')}
+function setAns(v){ans=clamp(Math.round(v),0,100);$('ansN').textContent=ans;$('mark').style.left=ans+'%'}
+function prep(){st='ready';setAns(50);typed='';needle=0;$('needle').style.opacity=0;$('gfill').style.width='0';hideRes();$('qp').classList.add('off');$('gq').textContent='';
+  $('qno').textContent=`${TEAMS[ti]}　第${qi+1}問 / 全${Q.length}問`;overlay('ready',`第${qi+1}問`,'','スペースキーで問題を出す')}
+let tleft=0,lastSec=null;
+function ask(){hideOv();st='input';tleft=cfg.limit;lastSec=null;$('btm').className=cfg.limit>0?'btm':'btm off';$('btm').style.setProperty('--p',1);$('btmN').textContent=cfg.limit;$('qt').textContent=Q[qi].q;const pic=IMGS[Q[qi].q];$('qp').classList.toggle('pic',!!pic);$('qimg').style.backgroundImage=pic?`url("${pic}")`:'none';$('qp').classList.remove('off');$('gq').textContent=Q[qi].q;$('ansBox').classList.add('typing')}
+function decide(){if(st!=='input')return;$('btm').className='btm off';st='reveal';T=0;lastTickV=0;$('ansBox').classList.remove('typing');$('needle').style.opacity=1;$('qp').classList.add('off')}
+function showRes(r1,r2,just){$('r1').textContent=r1;$('r2').textContent=r2;$('res').className='res on'+(just?' just':'')}
+function hideRes(){$('res').className='res'}
+function revealDone(){const a=Q[qi].a,d=Math.abs(ans-a);S.reveal();
+  setTimeout(()=>{if(d===0){S.just();confetti();showRes('ピッタリ！','風船は1個も割れない！',true);st='result'}
+    else{S.sad();showRes(`ズレ ${d}`,`風船 −${d}個`);popQ=d;popT=0;st='pop';$('game').classList.remove('shake');void $('game').offsetWidth;$('game').classList.add('shake')}},500)}
+function afterPops(){if(left<=0){st='falling';T=0;fallV=0;S.fall();hideRes();return}st='result'}
+function next(){if(st==='result'){qi++;if(qi>=Q.length){hideRes();S.goal();confetti();teamEnd(false)}else prep()}
+  else if(st==='start')prep();else if(st==='ready')ask();else if(st==='over')teamEnd(true);else if(st==='teamend'){ti=nextUnplayed();teamStart()}else if(st==='final')quit()}
+function overlay(kind,big,msg,hint){$('ov').className='ov '+kind;$('ovBig').textContent=big;$('ovMsg').textContent=msg||'';$('ovHint').textContent=hint||''}
+function hideOv(){$('ov').className='ov hide'}
+function quit(){$('menuBtn').classList.add('hide');st='off';cancelAnimationFrame(raf);hideOv();$('game').classList.add('hide');$('setup').classList.remove('hide');fill();renderTeamBtns();scrollTo(0,0)}
+const TCOL=['#2f7cff','#e2465b','#16a34a','#f59e0b'];
+function teamList(){const t=$('fTeams').value.split('\n').map(s=>s.trim()).filter(Boolean);return t.length?t:['チーム']}
+function renderTeamBtns(){const t=teamList(),p=parseInt($('fPer').value,10)||1,box=$('teamBtns');box.textContent='';
+  t.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.className='tbtn';b.style.background=TCOL[i%4];
+    const a=document.createElement('span');a.className='t1';a.textContent=`${n}の挑戦 ▶`;
+    const nq=parseQs($('fQs').value).length,have=Math.max(0,Math.min(p,nq-i*p));const c=document.createElement('span');c.className='t2';
+    c.textContent=have===p?'':have>0?`⚠ 問題が${have}問しかありません（第${i*p+1}〜${nq}問）`:`⚠ このチームの問題がありません。下の問題欄に追加してください`;
+    if(have===0){b.disabled=true;b.style.opacity=.5;b.style.cursor='not-allowed'}b.append(a);if(have<p)b.append(c);
+    if(SCORES[i]!=null){const d=document.createElement('span');d.className='t3';d.textContent='記録：'+scoreText(SCORES[i]);b.appendChild(d)}
+    b.onclick=()=>startGame(i);box.appendChild(b)})}
+['fTeams','fPer','fQs'].forEach(id=>$(id).addEventListener('input',renderTeamBtns));
+$('bScoreReset').addEventListener('click',()=>{SCORES=[];renderTeamBtns()});
+function nextUnplayed(){const n=TEAMS.length;for(let k=1;k<=n;k++){const j=(ti+k)%n;if(SCORES[j]==null)return j}return -1}
+$('menuBtn').addEventListener('click',()=>{quit()});
+renderTeamBtns();
+function fs(){try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else{const p=d.documentElement.requestFullscreen();if(p)p.catch(()=>{})}}catch(e){}}
+function confetti(){const cols=['#ffc400','#ff4fa3','#22c55e','#2f7cff','#a855f7','#fff'];
+  for(let i=0;i<80;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];
+    c.style.animationDuration=(2+Math.random()*2.5)+'s';c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),5500)}}
+
+function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;T+=dt;const t=now/1000;
+  alt=lerp(alt,clamp(left/cfg.start,0,1),.025);
+  if(st==='input'&&cfg.limit>0){tleft-=dt;const s=Math.max(0,Math.ceil(tleft));$('btmN').textContent=s;$('btm').style.setProperty('--p',clamp(tleft/cfg.limit,0,1));
+    if(s!==lastSec){lastSec=s;if(s<=5&&s>0){$('btm').classList.add('hot');S.alarm()}}
+    if(tleft<=0)decide()}
+  if(st==='reveal'){const a=Q[qi].a,dur=1.6+a/100*2,p=clamp(T/dur,0,1),e=1-Math.pow(1-p,2.2);needle=a*e;
+    $('needle').style.left=needle+'%';$('gfill').style.width=needle+'%';$('gfill').style.backgroundSize=`${10000/Math.max(needle,1)}% 100%`;$('needleN').textContent=Math.round(needle)+'%';
+    if(Math.floor(needle/2)!==lastTickV){lastTickV=Math.floor(needle/2);S.tick()}
+    if(T-lastSnare>.07&&p<1){lastSnare=T;S.snare()}
+    if(p>=1){st='wait';revealDone()}}
+  if(st==='pop'){popT-=dt;if(popT<=0&&popQ>0){if(popOne()){popQ--;popT=clamp(1.6/Math.max(popQ+1,1),.04,.18)}else popQ=0;if(popQ<=0)setTimeout(afterPops,500)}}
+  if(st==='falling'){fallV+=H*1.6*dt;fallY+=fallV*dt;if(T>.9&&!$('game').dataset.cr){$('game').dataset.cr=1;S.crash()}
+    if(T>2.2){delete $('game').dataset.cr;st='over';overlay('over','風船が全部割れた…',`${TEAMS[ti]}、谷底へ落下！`,'スペースで次へ')}}
+  cx.save();if(st==='falling'||st==='pop'){cx.translate((Math.random()-.5)*(st==='falling'?6:1.5),(Math.random()-.5)*(st==='falling'?6:1.5))}
+  drawScene(t);cx.restore();
+  if(V.fog>0){cx.fillStyle=`rgba(255,255,255,${V.fog*.55})`;cx.fillRect(0,0,W,H)}
+  raf=requestAnimationFrame(loop)}
+
+/* ---------- controls ---------- */
+function typeDigit(d){if(st!=='input')return;const now=performance.now();if(now-lastKey>1500)typed='';lastKey=now;typed=(typed+d).replace(/^0+(?=\d)/,'');if(parseInt(typed,10)>100)typed=d;setAns(parseInt(typed,10));S.key()}
+const ACT={set:()=>{const v=parseFloat($('sIn').value);if(!isNaN(v)&&st==='input'){setAns(v);S.key()}},enter:decide,go:next,restart:()=>{hideOv();restart()},fs,quit};
+$('staff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;A();ACT[b.dataset.k]();b.blur()});
+$('gauge').addEventListener('click',e=>{if(st!=='input')return;const r=$('gauge').getBoundingClientRect();setAns((e.clientX-r.left)/r.width*100);S.key()});
+document.addEventListener('keydown',e=>{if($('game').classList.contains('hide'))return;if(e.target.tagName==='INPUT'&&e.key!=='Enter')return;const k=e.key;let f=null;
+  if(/^[0-9]$/.test(k))f=()=>typeDigit(k);
+  else if(k==='ArrowUp'||k==='ArrowRight')f=()=>{if(st==='input'){typed='';setAns(ans+1);S.key()}};
+  else if(k==='ArrowDown'||k==='ArrowLeft')f=()=>{if(st==='input'){typed='';setAns(ans-1);S.key()}};
+  else if(k==='Backspace')f=()=>{if(st==='input'){typed=typed.slice(0,-1);setAns(parseInt(typed||'0',10))}};
+  else if(k==='Enter')f=()=>{if(e.target.id==='sIn')ACT.set();else if(st==='input')decide();else next()};
+  else if(k===' '||k==='PageDown')f=next;
+  else if(k==='r'||k==='R')f=ACT.restart;else if(k==='f'||k==='F')f=fs;else if(k==='q'||k==='Q')f=quit;
+  if(f){e.preventDefault();A();f()}});
+setAns(50);
+}
+</script>
+</body></html>
