@@ -251,25 +251,25 @@ const SAMPLE={title:'風船サバイバル',limit:20,start:100,teams:'Aチーム
 コインを1回投げて、表が出る確率は何％？｜50
 8切れのピザのうち、2切れ食べたら何％？｜25
 インターネットで動画を見ている10〜17歳は約何％？（2024年 広島県の調査）｜79
+インターネットでゲームをしている10〜17歳は約何％？（2024年 広島県の調査）｜67
+「毎日同じくらいの時刻に寝ていない」と答えた中学3年生は約何％？（2024年 全国調査）｜19
+家にスマートフォンがある世帯は約何％？（2025年 総務省の調査）｜92
 日本人で、血液型がAB型の人は約何％？｜10
 空気のうち、窒素の割合は約何％？｜78
 月の重力は、地球の重力の約何％？｜17
 地球にある水のうち、海水の割合は約何％？｜97
 日本の国土のうち、北海道の面積は約何％？｜22
-アルファベット26文字のうち、母音（A・E・I・O・U）は約何％？｜19
-1年の12か月のうち、31日まである月は約何％？｜58
-1時間のうち、30分は何％？｜50
-1000円のうち、100円は何％？｜10
+人の体（大人）のうち、水分の割合は約何％？｜60
+インターネットで勉強をしている10〜17歳は約何％？（2024年 広島県の調査）｜47
+自分専用のスマホでネットを使っている高校生は約何％？（2025年 広島県の調査）｜87
+「毎日同じくらいの時刻に起きていない」と答えた中学3年生は約何％？（2024年 全国調査）｜7
 日本人で、血液型がO型の人は約何％？｜30
+地球の表面のうち、陸地の割合は約何％？｜29
+日本の国土のうち、山地の割合は約何％？｜75
+日本の人口のうち、65歳以上の人は約何％？｜29
+日本の食料自給率（カロリーベース）は約何％？｜38
 月の直径は、地球の直径の約何％？｜27
-太陽系の8つの惑星のうち、地球より大きい惑星は何％？｜50
-47都道府県のうち、名前に「県」がつくのは約何％？｜91
-トランプ52枚（ジョーカーなし）のうち、絵札（J・Q・K）は約何％？｜23
-1日（24時間）のうち、8時間は約何％？｜33
-4人のうち、1人は何％？｜25
-「果汁100％」のジュースの果汁は何％？｜100
-1週間のうち、日曜日は約何％？｜14
-じゃんけんで、あいこになる確率は約何％？｜33`};
+「果汁100％」のジュースの果汁は何％？｜100`};
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem('balloon-cfg')||'null')}catch(e){}
 cfg=Object.assign({},SAMPLE,cfg||{});
 try{if(!localStorage.getItem('balloon-teamC')){if(cfg.teams&&cfg.teams.trim()==='Aチーム\nBチーム')cfg.teams='Aチーム\nBチーム\nCチーム';if(!/ゴールキーパー1人/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n1時間のうち、45分は何％？｜75\n100円のうち、5円は何％？｜5\nサッカーの1チーム11人のうち、ゴールキーパー1人は約何％？｜9\n47都道府県のうち、名前に「県」がつくのは約何％？｜91\n47都道府県のうち、九州・沖縄地方の8県は約何％？｜17\n空気のうち、酸素と窒素を合わせると約何％？｜99\nオリンピックの5つの輪のうち、1つの輪は何％？｜20\n1kgのうち、250gは何％？｜25\n1年の12か月のうち、30日までしかない月は約何％？｜33\n太陽系の8つの惑星のうち、輪（環）がある惑星は何％？｜50';localStorage.setItem('balloon-teamC','1')}}catch(e){}
@@ -277,6 +277,7 @@ try{if(!localStorage.getItem('balloon-add10')){if(!/北海道の面積/.test(cfg
   if(!localStorage.getItem('balloon-add3')){if(!/1kmのうち、300m/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n1分のうち、12秒は何％？｜20\nサイコロを1回ふって、1の目が出る確率は約何％？｜17\n1kmのうち、300mは何％？｜30';localStorage.setItem('balloon-add3','1')}}catch(e){}
 try{if(!localStorage.getItem('balloon-survey')){if(/1kmのうち、300mは何/.test(cfg.qs)||/ゴールキーパー1人/.test(cfg.qs)||/1分のうち、12秒/.test(cfg.qs))cfg.qs=SAMPLE.qs;localStorage.setItem('balloon-survey','1')}}catch(e){}
 try{if(!localStorage.getItem('balloon-easy')){if(/広島県の調査|1kmのうち、300mは何|1分のうち、12秒/.test(cfg.qs))cfg.qs=SAMPLE.qs;localStorage.setItem('balloon-easy','1')}}catch(e){}
+try{if(!localStorage.getItem('balloon-bc')){if(/じゃんけんで、あいこ|広島県の調査|1kmのうち、300mは何|1分のうち、12秒/.test(cfg.qs))cfg.qs=SAMPLE.qs;localStorage.setItem('balloon-bc','1')}}catch(e){}
 try{localStorage.setItem('balloon-cfg',JSON.stringify(cfg))}catch(e){}/* keep upgrades */
 function fill(){$('fLimit').value=cfg.limit;$('fTitle').value=cfg.title;$('fStart').value=cfg.start;$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fNames').value=cfg.names;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}
 function read(){const s=parseInt($('fStart').value,10);const pp=parseInt($('fPer').value,10),lm=parseInt($('fLimit').value,10);cfg={limit:clamp(isNaN(lm)?20:lm,0,120),title:$('fTitle').value.trim()||SAMPLE.title,teams:$('fTeams').value,per:clamp(isNaN(pp)?10:pp,1,50),start:clamp(isNaN(s)?100:s,10,200),names:$('fNames').value,qs:$('fQs').value};
