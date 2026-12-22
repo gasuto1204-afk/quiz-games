@@ -262,7 +262,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const COLS=['#1e90ff','#22c55e','#f5c400','#ff8a00','#ff3b5c','#a855f7','#06b6d4','#a16207'];
-const SAMPLE={title:'6ボム・チャレンジ',sec:30,need:6,teams:'Aチーム\nBチーム',per:2,players:'1番\n2番\n3番\n4番\n5番\n6番',qs:
+const SAMPLE={title:'6ボム・チャレンジ',sec:30,need:6,teams:'Aチーム\nBチーム\nCチーム',per:5,players:'1番\n2番\n3番\n4番\n5番\n6番',qs:
 `テラスにあるSwitchのゲームを答えよ｜マリオカート、マリオジャンボリー、ピコパーク、オーバークック、アルティメットチキンホース、アンレイルド、ボンバーマン、ぷよぷよテトリス、大乱闘スマッシュブラザーズ、リズム天国
 十二支｜子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥
 テラスにいる・いた先生の名前を答えよ（サポート・アルバイトの先生も含む）｜吉田先生、吉崎先生、宮内先生、片瀬先生、小田先生、下田平先生、村永先生、酒匂先生、万福先生、中村先生、米山先生、佐藤先生、松井先生、高橋先生、黒田先生、守口先生、湯地先生
@@ -281,6 +281,7 @@ const SAMPLE={title:'6ボム・チャレンジ',sec:30,need:6,teams:'Aチーム\
 
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem('fivebomb-cfg')||'null')}catch(e){}
 cfg=Object.assign({},SAMPLE,cfg||{});
+try{if(!localStorage.getItem('fivebomb-teamC')){if(cfg.teams&&cfg.teams.trim()==='Aチーム\nBチーム')cfg.teams='Aチーム\nBチーム\nCチーム';if(cfg.per===2)cfg.per=5;localStorage.setItem('fivebomb-teamC','1')}}catch(e){}
 try{if(!localStorage.getItem('fivebomb-add9')){if(!/和風月名/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n旧暦の月の呼び方（和風月名）｜睦月、如月、弥生、卯月、皐月、水無月、文月、葉月、長月、神無月、霜月、師走\n12星座｜おひつじ座、おうし座、ふたご座、かに座、しし座、おとめ座、てんびん座、さそり座、いて座、やぎ座、みずがめ座、うお座\n動物が入っていることわざ・四字熟語｜猫に小判、犬も歩けば棒に当たる、猿も木から落ちる、豚に真珠、馬の耳に念仏、虎の威を借る狐、二兎を追う者は一兎をも得ず、鶴の一声、蛙の子は蛙、竜頭蛇尾、一石二鳥、鶏口牛後、画竜点睛\n黄色い花の名前｜ひまわり、たんぽぽ、菜の花、マリーゴールド、ミモザ、フリージア、パンジー、チューリップ、水仙、福寿草、山吹、れんぎょう\n数字が入っていることわざ・四字熟語｜石の上にも三年、三人寄れば文殊の知恵、早起きは三文の徳、七転び八起き、仏の顔も三度まで、百聞は一見にしかず、千里の道も一歩から、一石二鳥、十人十色、一期一会、四苦八苦、八方美人、三日坊主\n日本の祝日｜元日、成人の日、建国記念の日、天皇誕生日、春分の日、昭和の日、憲法記念日、みどりの日、こどもの日、海の日、山の日、敬老の日、秋分の日、スポーツの日、文化の日、勤労感謝の日\n天気を表す言葉｜晴れ、快晴、くもり、雨、にわか雨、夕立、雪、みぞれ、あられ、ひょう、雷、霧、台風、嵐\n江戸幕府の徳川将軍の名前｜徳川家康、徳川秀忠、徳川家光、徳川家綱、徳川綱吉、徳川家宣、徳川家継、徳川吉宗、徳川家重、徳川家治、徳川家斉、徳川家慶、徳川家定、徳川家茂、徳川慶喜\n世界の6つの大陸｜ユーラシア大陸、アフリカ大陸、北アメリカ大陸、南アメリカ大陸、オーストラリア大陸、南極大陸';localStorage.setItem('fivebomb-add9','1')}}catch(e){}
 try{if(!localStorage.getItem('fivebomb-terrace')){if(/キーボードにあるキー/.test(cfg.qs)&&/パソコンの部品/.test(cfg.qs)&&cfg.qs.split('\n').filter(s=>s.trim()).length<=6)cfg.qs=SAMPLE.qs;
   else{cfg.qs=cfg.qs.split('\n').map(l=>/^キーボードにあるキー/.test(l.trim())?SAMPLE.qs.split('\n')[0]:/^パソコンの部品/.test(l.trim())?SAMPLE.qs.split('\n')[2]:l).join('\n')}
@@ -288,7 +289,7 @@ try{if(!localStorage.getItem('fivebomb-terrace')){if(/キーボードにある�
 try{if(!localStorage.getItem('fivebomb-six2')){const pl=cfg.players.split('\n').map(s=>s.trim()).filter(Boolean);if(pl.length===5){pl.push('6番');cfg.players=pl.join('\n')}if(cfg.need===5)cfg.need=6;localStorage.setItem('fivebomb-six2','1')}}catch(e){}
 try{if(!localStorage.getItem('fivebomb-six')){if(cfg.players.trim()==='1番\n2番\n3番\n4番\n5番'){cfg.players=SAMPLE.players}if(cfg.need===5)cfg.need=6;if(cfg.title==='5ボム・チャレンジ')cfg.title=SAMPLE.title;localStorage.setItem('fivebomb-six','1')}}catch(e){}
 function fill(){$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fTitle').value=cfg.title;$('fSec').value=cfg.sec;$('fNeed').value=cfg.need;$('fPlayers').value=cfg.players;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}
-function read(){const pp=parseInt($('fPer').value,10);cfg={teams:$('fTeams').value,per:clamp(isNaN(pp)?2:pp,1,20),title:$('fTitle').value.trim()||SAMPLE.title,sec:clamp(Math.round(+$('fSec').value)||30,5,300),need:clamp(Math.round(+$('fNeed').value)||5,1,10),players:$('fPlayers').value,qs:$('fQs').value};
+function read(){const pp=parseInt($('fPer').value,10);cfg={teams:$('fTeams').value,per:clamp(isNaN(pp)?5:pp,1,20),title:$('fTitle').value.trim()||SAMPLE.title,sec:clamp(Math.round(+$('fSec').value)||30,5,300),need:clamp(Math.round(+$('fNeed').value)||5,1,10),players:$('fPlayers').value,qs:$('fQs').value};
   try{localStorage.setItem('fivebomb-cfg',JSON.stringify(cfg))}catch(e){}}
 const parseQs=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [q,...r]=l.split(/[|｜]/);return{q:q.trim(),a:r.join('').split(/[、,，]/).map(s=>s.trim()).filter(Boolean)}}).filter(x=>x.q);
 fill();teamNote();

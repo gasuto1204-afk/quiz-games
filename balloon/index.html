@@ -239,7 +239,7 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const SAMPLE={title:'風船サバイバル',limit:20,start:100,teams:'Aチーム\nBチーム',per:10,names:'1番\n2番\n3番\n4番\n5番',qs:
+const SAMPLE={title:'風船サバイバル',limit:20,start:100,teams:'Aチーム\nBチーム\nCチーム',per:10,names:'1番\n2番\n3番\n4番\n5番',qs:
 `地球の表面のうち、海の割合は約何％？｜71
 空気のうち、酸素の割合は約何％？｜21
 空気のうち、窒素の割合は約何％？｜78
@@ -259,9 +259,20 @@ const SAMPLE={title:'風船サバイバル',limit:20,start:100,teams:'Aチーム
 アルファベット26文字のうち、母音（A・E・I・O・U）は約何％？｜19
 1分のうち、12秒は何％？｜20
 サイコロを1回ふって、1の目が出る確率は約何％？｜17
-1kmのうち、300mは何％？｜30`};
+1kmのうち、300mは何％？｜30
+1時間のうち、45分は何％？｜75
+100円のうち、5円は何％？｜5
+サッカーの1チーム11人のうち、ゴールキーパー1人は約何％？｜9
+47都道府県のうち、名前に「県」がつくのは約何％？｜91
+47都道府県のうち、九州・沖縄地方の8県は約何％？｜17
+空気のうち、酸素と窒素を合わせると約何％？｜99
+オリンピックの5つの輪のうち、1つの輪は何％？｜20
+1kgのうち、250gは何％？｜25
+1年の12か月のうち、30日までしかない月は約何％？｜33
+太陽系の8つの惑星のうち、輪（環）がある惑星は何％？｜50`};
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem('balloon-cfg')||'null')}catch(e){}
 cfg=Object.assign({},SAMPLE,cfg||{});
+try{if(!localStorage.getItem('balloon-teamC')){if(cfg.teams&&cfg.teams.trim()==='Aチーム\nBチーム')cfg.teams='Aチーム\nBチーム\nCチーム';if(!/ゴールキーパー1人/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n1時間のうち、45分は何％？｜75\n100円のうち、5円は何％？｜5\nサッカーの1チーム11人のうち、ゴールキーパー1人は約何％？｜9\n47都道府県のうち、名前に「県」がつくのは約何％？｜91\n47都道府県のうち、九州・沖縄地方の8県は約何％？｜17\n空気のうち、酸素と窒素を合わせると約何％？｜99\nオリンピックの5つの輪のうち、1つの輪は何％？｜20\n1kgのうち、250gは何％？｜25\n1年の12か月のうち、30日までしかない月は約何％？｜33\n太陽系の8つの惑星のうち、輪（環）がある惑星は何％？｜50';localStorage.setItem('balloon-teamC','1')}}catch(e){}
 try{if(!localStorage.getItem('balloon-add10')){if(!/北海道の面積/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n人の体（大人）のうち、水分の割合は約何％？｜60\n1時間のうち、15分は何％？｜25\n1週間のうち、平日（月〜金）は約何％？｜71\n太陽系の8つの惑星のうち、地球より大きい惑星は何％？｜50\n1年の12か月のうち、31日まである月は約何％？｜58\nトランプ52枚（ジョーカーなし）のうち、絵札（J・Q・K）は約何％？｜23\n地球にある水のうち、海水の割合は約何％？｜97\n日本の国土のうち、北海道の面積は約何％？｜22\n月の直径は、地球の直径の約何％？｜27\nアルファベット26文字のうち、母音（A・E・I・O・U）は約何％？｜19';localStorage.setItem('balloon-add10','1')}
   if(!localStorage.getItem('balloon-add3')){if(!/1kmのうち、300m/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n1分のうち、12秒は何％？｜20\nサイコロを1回ふって、1の目が出る確率は約何％？｜17\n1kmのうち、300mは何％？｜30';localStorage.setItem('balloon-add3','1')}}catch(e){}
 function fill(){$('fLimit').value=cfg.limit;$('fTitle').value=cfg.title;$('fStart').value=cfg.start;$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fNames').value=cfg.names;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}

@@ -282,7 +282,7 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const SAMPLE={teams:'Aチーム\nBチーム',per:10,title:'マグマ・トロッコ',wait:3,limit:10,shuf:false,qs:
+const SAMPLE={teams:'Aチーム\nBチーム\nCチーム',per:10,title:'マグマ・トロッコ',wait:3,limit:10,shuf:false,qs:
 `日本で一番高い山は？｜富士山｜北岳
 鹿児島県の県庁所在地は？｜鹿児島市｜霧島市
 キーボードの「Ctrl＋C」でできるのは？｜コピー｜貼り付け
@@ -302,10 +302,21 @@ const SAMPLE={teams:'Aチーム\nBチーム',per:10,title:'マグマ・トロッ
 メガバイト（MB）の次に大きい単位は？｜ギガバイト（GB）｜キロバイト（KB）
 富士山がまたがっているのは？｜静岡県と山梨県｜長野県と山梨県
 テラスの部屋にある椅子は何個？（面談室の椅子はのぞく）｜17個｜21個
-カフェ券は何日通うと1枚もらえる？｜3日で1枚｜5日で1枚`};
+カフェ券は何日通うと1枚もらえる？｜3日で1枚｜5日で1枚
+日本で一番人口が多い都道府県は？｜東京都｜大阪府
+日本の一番南にある島は？｜沖ノ鳥島｜与那国島
+1年で一番昼が長い日は？｜夏至｜冬至
+キーボードの「Ctrl＋V」でできるのは？｜貼り付け｜コピー
+日本では、虹は何色といわれる？｜7色｜5色
+1リットルは何ミリリットル？｜1000mL｜100mL
+サッカーは1チーム何人で試合をする？｜11人｜9人
+地球のまわりを回っている衛星は？｜月｜火星
+桜島があるのは？｜錦江湾｜有明海
+国会議事堂があるのは？｜東京都｜京都府`};
 
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem('torokko-cfg')||'null')}catch(e){}
 cfg=Object.assign({},SAMPLE,cfg||{});
+try{if(!localStorage.getItem('torokko-teamC')){if(cfg.teams&&cfg.teams.trim()==='Aチーム\nBチーム')cfg.teams='Aチーム\nBチーム\nCチーム';if(!/沖ノ鳥島/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n日本で一番人口が多い都道府県は？｜東京都｜大阪府\n日本の一番南にある島は？｜沖ノ鳥島｜与那国島\n1年で一番昼が長い日は？｜夏至｜冬至\nキーボードの「Ctrl＋V」でできるのは？｜貼り付け｜コピー\n日本では、虹は何色といわれる？｜7色｜5色\n1リットルは何ミリリットル？｜1000mL｜100mL\nサッカーは1チーム何人で試合をする？｜11人｜9人\n地球のまわりを回っている衛星は？｜月｜火星\n桜島があるのは？｜錦江湾｜有明海\n国会議事堂があるのは？｜東京都｜京都府';localStorage.setItem('torokko-teamC','1')}}catch(e){}
 try{{const R=[['先に世の中に登場したのは？','テラスの部屋にある椅子は何個？（面談室の椅子はのぞく）｜17個｜21個'],['英語で「図書館」は？','今日の「3つの約束」にあったのは？｜責めない｜しゃべらない'],['英語で「月曜日」は？','カフェ券は何日通うと1枚もらえる？｜3日で1枚｜5日で1枚']];cfg.qs=cfg.qs.split('\n').map(l=>{const t=l.trim();for(const [o,n] of R)if(t.startsWith(o))return n;return l}).join('\n');localStorage.setItem('torokko-terrace','1');localStorage.setItem('torokko-cfg',JSON.stringify(cfg))}}catch(e){}
 try{if(!localStorage.getItem('torokko-swap419')){const L=cfg.qs.split('\n');const ia=L.findIndex(l=>l.trim().startsWith('テラスの部屋にある椅子')),ib=L.findIndex(l=>l.trim().startsWith('太陽系で一番大きい惑星'));if(ia>=0&&ib>=0&&ia<ib){const t=L[ia];L[ia]=L[ib];L[ib]=t;cfg.qs=L.join('\n');localStorage.setItem('torokko-cfg',JSON.stringify(cfg))}localStorage.setItem('torokko-swap419','1')}}catch(e){}
 try{if(!localStorage.getItem('torokko-trim20')){cfg.qs=cfg.qs.split('\n').filter(l=>!/^1GBはだいたい何MB/.test(l.trim())).join('\n');localStorage.setItem('torokko-trim20','1')}}catch(e){}
