@@ -242,7 +242,7 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const SAMPLE={title:'風船サバイバル',limit:25,start:100,teams:'みんな',per:10,names:'1番\n2番\n3番\n4番\n5番',qs:
+const SAMPLE={title:'風船サバイバル',limit:60,start:100,teams:'みんな',per:10,names:'1番\n2番\n3番\n4番\n5番',qs:
 `インターネットで動画を見ている10〜17歳は約何％？｜79
 インターネットでゲームをしている10〜17歳は約何％？｜67
 「映画化されるならアニメ派（実写より）」の大人（20〜69歳）は約何％？｜62
@@ -286,9 +286,10 @@ try{if(!localStorage.getItem('balloon-r4')){if(/コインを1回投げて|果汁
 try{if(!localStorage.getItem('balloon-25s')){if(cfg.limit===20)cfg.limit=25;localStorage.setItem('balloon-25s','1')}}catch(e){}
 try{if(!localStorage.getItem('balloon-five5')){cfg.teams=SAMPLE.teams;cfg.per=SAMPLE.per;cfg.qs=SAMPLE.qs;cfg.names=SAMPLE.names;localStorage.setItem('balloon-five5','1')}}catch(e){}
 try{if(!localStorage.getItem('balloon-nosrc')){cfg.qs=cfg.qs.replace(/（\d{4}年[^）]*）/g,'');localStorage.setItem('balloon-nosrc','1')}}catch(e){}
+try{if(!localStorage.getItem('balloon-60s')){cfg.limit=60;localStorage.setItem('balloon-60s','1')}}catch(e){}
 try{localStorage.setItem('balloon-cfg',JSON.stringify(cfg))}catch(e){}/* keep upgrades */
 function fill(){$('fLimit').value=cfg.limit;$('fTitle').value=cfg.title;$('fStart').value=cfg.start;$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fNames').value=cfg.names;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}
-function read(){const s=parseInt($('fStart').value,10);const pp=parseInt($('fPer').value,10),lm=parseInt($('fLimit').value,10);cfg={limit:clamp(isNaN(lm)?25:lm,0,120),title:$('fTitle').value.trim()||SAMPLE.title,teams:$('fTeams').value,per:clamp(isNaN(pp)?10:pp,1,50),start:clamp(isNaN(s)?100:s,10,200),names:$('fNames').value,qs:$('fQs').value};
+function read(){const s=parseInt($('fStart').value,10);const pp=parseInt($('fPer').value,10),lm=parseInt($('fLimit').value,10);cfg={limit:clamp(isNaN(lm)?60:lm,0,120),title:$('fTitle').value.trim()||SAMPLE.title,teams:$('fTeams').value,per:clamp(isNaN(pp)?10:pp,1,50),start:clamp(isNaN(s)?100:s,10,200),names:$('fNames').value,qs:$('fQs').value};
   try{localStorage.setItem('balloon-cfg',JSON.stringify(cfg))}catch(e){}}
 const parseQs=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split(/[|｜]/).map(s=>s.trim())).filter(p=>p.length>=2&&p[0]&&!isNaN(parseFloat(p[1].replace(/[％%]/,'')))).map(p=>({q:p[0],a:Math.round(clamp(parseFloat(p[1].replace(/[％%]/,'')),0,100))}));
 let IMGS={};try{IMGS=JSON.parse(localStorage.getItem('balloon-imgs')||'{}')}catch(e){IMGS={}}
