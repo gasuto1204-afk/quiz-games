@@ -170,6 +170,9 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:3px;border-
   background:repeating-linear-gradient(90deg,#00000033 0 2px,transparent 2px 1%),linear-gradient(90deg,#ffe066,#ffb21f 40%,#ff6a1f 70%,#e2261b)}
 .mark{position:absolute;top:-14px;bottom:-4px;width:4px;margin-left:-2px;background:var(--blue);box-shadow:0 0 8px #2f7cff;transition:left .15s}
 .mark::before{content:"";position:absolute;left:50%;top:-4px;transform:translateX(-50%);border:11px solid transparent;border-top:14px solid var(--blue);border-bottom:0}
+.needle.hold span{animation:nh .28s ease-in-out infinite alternate}
+@keyframes nh{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.25)}}
+.needle.dash span{color:#ff2a00}
 .needle{position:absolute;top:-8px;bottom:-8px;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 0 2px var(--red),0 0 14px var(--red);opacity:0}
 .needle span{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font:clamp(24px,3vw,46px)/1 "Noto Sans JP",sans-serif;color:var(--red);text-shadow:0 3px 0 #fff,0 0 10px #fff;white-space:nowrap}
 .ticks{display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:var(--dim);margin-top:2px}
@@ -318,7 +321,7 @@ function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)(
 function nb(){if(!nbuf){const a=A(),n=a.sampleRate;nbuf=a.createBuffer(1,n,a.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}return nbuf}
 function tone(f,d,type,v,t0,f2){const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(t0||0);o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 function noise(d,freq,v,type){const a=A();if(!a)return;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;s.buffer=nb();f.type=type||'bandpass';f.frequency.value=freq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
-const S={alarm:()=>{tone(988,.1,'square',.18);tone(988,.1,'square',.18,.15)},pop:()=>{noise(.08,2500,.5,'highpass');tone(600+Math.random()*300,.06,'triangle',.15,0,200)},
+const S={hold:()=>{tone(523,.12,'square',.16);tone(392,.18,'square',.14,.12)},dash:()=>{noise(.35,1800,.35,'bandpass');tone(300,.35,'sawtooth',.12,0,1400)},alarm:()=>{tone(988,.1,'square',.18);tone(988,.1,'square',.18,.15)},pop:()=>{noise(.08,2500,.5,'highpass');tone(600+Math.random()*300,.06,'triangle',.15,0,200)},
   key:()=>tone(1200,.04,'square',.06),tick:()=>tone(1400,.03,'square',.05),snare:()=>noise(.06,1800,.18,'highpass'),
   reveal:()=>{noise(.6,6000,.2,'highpass');tone(880,.3,'triangle',.25);tone(1320,.4,'triangle',.2,.08)},
   just:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.35,'triangle',.25,i*.09)),
@@ -449,7 +452,15 @@ function prep(){st='ready';setAns(50);typed='';needle=0;$('needle').style.opacit
   $('qno').textContent=`${TEAMS[ti]}　第${qi+1}問 / 全${Q.length}問`;overlay('ready',`第${qi+1}問`,'','スペースキーで問題を出す')}
 let tleft=0,lastSec=null;
 function ask(){hideOv();st='input';tleft=cfg.limit;lastSec=null;$('btm').className=cfg.limit>0?'btm':'btm off';$('btm').style.setProperty('--p',1);$('btmN').textContent=cfg.limit;$('qt').textContent=Q[qi].q;const pic=IMGS[Q[qi].q];$('qp').classList.toggle('pic',!!pic);$('qimg').style.backgroundImage=pic?`url("${pic}")`:'none';$('qp').classList.remove('off');$('gq').textContent=Q[qi].q;$('ansBox').classList.add('typing')}
-function decide(){if(st!=='input')return;$('btm').className='btm off';st='reveal';T=0;lastTickV=0;$('ansBox').classList.remove('typing');$('needle').style.opacity=1;$('qp').classList.add('off')}
+let RV=null;
+function makePath(a){const segs=[],go=(to,dur,hold)=>segs.push({to:clamp(Math.round(to),0,100),dur,hold});
+  if(Math.random()<.2){go(a,1.6+a/100*2,0);return segs}
+  let f;if(Math.abs(ans-a)>8&&Math.random()<.45)f=ans+(Math.random()<.5?-2:2);else if(a>=30)f=4+Math.random()*(a-22);else f=a+22+Math.random()*25;
+  f=clamp(f,1,98);if(Math.abs(f-a)<8)f=a>=50?a-28:a+28;
+  go(f,1.1+f/100*1.6,1.1);
+  if(Math.random()<.35){const f2=f+(a-f)*.55;if(Math.abs(f2-a)>5)go(f2,.45,.9)}
+  go(a,.32,0);return segs}
+function decide(){if(st!=='input')return;RV={segs:makePath(Q[qi].a),i:0,t0:0,from:0,held:false};$('btm').className='btm off';st='reveal';T=0;lastTickV=0;$('ansBox').classList.remove('typing');$('needle').style.opacity=1;$('qp').classList.add('off')}
 function showRes(r1,r2,just){$('r1').textContent=r1;$('r2').textContent=r2;$('res').className='res on'+(just?' just':'')}
 function hideRes(){$('res').className='res'}
 function revealDone(){const a=Q[qi].a,d=Math.abs(ans-a);S.reveal();
@@ -486,11 +497,15 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;T+=dt;const t
   if(st==='input'&&cfg.limit>0){tleft-=dt;const s=Math.max(0,Math.ceil(tleft));$('btmN').textContent=s;$('btm').style.setProperty('--p',clamp(tleft/cfg.limit,0,1));
     if(s!==lastSec){lastSec=s;if(s<=5&&s>0){$('btm').classList.add('hot');S.alarm()}}
     if(tleft<=0)decide()}
-  if(st==='reveal'){const a=Q[qi].a,dur=1.6+a/100*2,p=clamp(T/dur,0,1),e=1-Math.pow(1-p,2.2);needle=a*e;
+  if(st==='reveal'){const s=RV.segs[RV.i],lt=T-RV.t0,nd=$('needle');let p=1;
+    if(lt<s.dur){p=lt/s.dur;const e=1-Math.pow(1-p,2.2);needle=RV.from+(s.to-RV.from)*e}
+    else if(lt<s.dur+s.hold){needle=s.to;if(!RV.held){RV.held=true;S.hold();nd.classList.add('hold')}}
+    else{RV.from=s.to;RV.t0=T;RV.i++;RV.held=false;nd.classList.remove('hold');if(RV.i>=RV.segs.length){needle=s.to;p=1}else{p=0;const n2=RV.segs[RV.i];nd.classList.toggle('dash',n2.dur<.5);if(n2.dur<.5)S.dash()}}
+    const fin=RV.i>=RV.segs.length;
     $('needle').style.left=needle+'%';$('gfill').style.width=needle+'%';$('gfill').style.backgroundSize=`${10000/Math.max(needle,1)}% 100%`;$('needleN').textContent=Math.round(needle)+'%';
     if(Math.floor(needle/2)!==lastTickV){lastTickV=Math.floor(needle/2);S.tick()}
-    if(T-lastSnare>.07&&p<1){lastSnare=T;S.snare()}
-    if(p>=1){st='wait';revealDone()}}
+    if(T-lastSnare>.07&&p<1&&!RV.held){lastSnare=T;S.snare()}
+    if(fin){nd.classList.remove('hold','dash');st='wait';revealDone()}}
   if(st==='pop'){popT-=dt;if(popT<=0&&popQ>0){if(popOne()){popQ--;popT=clamp(1.6/Math.max(popQ+1,1),.04,.18)}else popQ=0;if(popQ<=0)setTimeout(afterPops,500)}}
   if(st==='falling'){fallV+=H*1.6*dt;fallY+=fallV*dt;if(T>.9&&!$('game').dataset.cr){$('game').dataset.cr=1;S.crash()}
     if(T>2.2){delete $('game').dataset.cr;st='over';overlay('over','風船が全部割れた…',`${TEAMS[ti]}、谷底へ落下！`,'スペースで次へ')}}
