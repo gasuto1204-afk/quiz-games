@@ -282,7 +282,7 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const SAMPLE={teams:'みんな',per:10,title:'マグマ・トロッコ',wait:3,limit:10,shuf:false,qs:
+const SAMPLE={teams:'みんな',per:10,title:'マグマ・トロッコ',wait:3,limit:30,shuf:false,qs:
 `日本で一番高い山は？｜富士山｜北岳
 鹿児島県の県庁所在地は？｜鹿児島市｜霧島市
 今日の「3つの約束」にあったのは？｜責めない｜しゃべらない
@@ -324,9 +324,10 @@ try{if(!localStorage.getItem('torokko-add10')){if(!/信濃川/.test(cfg.qs))cfg.
 if(!/吉田先生が好きなのは/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n吉田先生が好きなのは？｜麻雀｜囲碁';
 try{if(!localStorage.getItem('torokko-gender')){if(cfg.qs.includes('国会議事堂があるのは？｜東京都｜京都府'))cfg.qs=cfg.qs.replace('国会議事堂があるのは？｜東京都｜京都府','テラスの生徒は、男子と女子どっちが多い？｜男子｜女子');localStorage.setItem('torokko-gender','1')}}catch(e){}
 try{if(!localStorage.getItem('torokko-five5')){cfg.teams=SAMPLE.teams;cfg.per=SAMPLE.per;cfg.qs=SAMPLE.qs;localStorage.setItem('torokko-five5','1')}}catch(e){}
+try{if(!localStorage.getItem('torokko-30s')){cfg.limit=30;localStorage.setItem('torokko-30s','1')}}catch(e){}
 try{localStorage.setItem('torokko-cfg',JSON.stringify(cfg))}catch(e){}/* keep upgrades */
 function fill(){$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fTitle').value=cfg.title;$('fWait').value=cfg.wait;$('fLimit').value=cfg.limit;$('fShuf').checked=!!cfg.shuf;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}
-function read(){const pp=parseInt($('fPer').value,10);const _tp={teams:$('fTeams').value,per:clamp(isNaN(pp)?10:pp,1,50)};const w=parseFloat($('fWait').value);const lm=parseFloat($('fLimit').value);cfg={title:$('fTitle').value.trim()||SAMPLE.title,wait:clamp(isNaN(w)?3:w,1,15),limit:clamp(isNaN(lm)?10:Math.round(lm),0,120),shuf:$('fShuf').checked,qs:$('fQs').value};
+function read(){const pp=parseInt($('fPer').value,10);const _tp={teams:$('fTeams').value,per:clamp(isNaN(pp)?10:pp,1,50)};const w=parseFloat($('fWait').value);const lm=parseFloat($('fLimit').value);cfg={title:$('fTitle').value.trim()||SAMPLE.title,wait:clamp(isNaN(w)?3:w,1,15),limit:clamp(isNaN(lm)?30:Math.round(lm),0,120),shuf:$('fShuf').checked,qs:$('fQs').value};
   Object.assign(cfg,_tp);try{localStorage.setItem('torokko-cfg',JSON.stringify(cfg))}catch(e){}}
 const parseQs=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split(/[|｜]/).map(s=>s.trim())).filter(p=>p.length>=3&&p[0]&&p[1]&&p[2]).map(p=>({q:p[0],a:p[1],b:p[2]}));
 fill();
