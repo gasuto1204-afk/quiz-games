@@ -282,17 +282,20 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const SAMPLE={teams:'Aチーム\nBチーム\nCチーム',per:10,title:'マグマ・トロッコ',wait:3,limit:10,shuf:false,qs:
+const SAMPLE={teams:'みんな',per:10,title:'マグマ・トロッコ',wait:3,limit:10,shuf:false,qs:
 `日本で一番高い山は？｜富士山｜北岳
 鹿児島県の県庁所在地は？｜鹿児島市｜霧島市
+今日の「3つの約束」にあったのは？｜責めない｜しゃべらない
 キーボードの「Ctrl＋C」でできるのは？｜コピー｜貼り付け
+テラスの部屋にある椅子は何個？（面談室の椅子はのぞく）｜17個｜21個
 太陽系で一番大きい惑星は？｜木星｜土星
+カフェ券は何日通うと1枚もらえる？｜3日で1枚｜5日で1枚
+桜島が大きく噴火して大隅半島と陸続きになったのは？｜大正時代｜昭和時代
+テラスの生徒は、男子と女子どっちが多い？｜男子｜女子
+吉田先生が好きなのは？｜麻雀｜囲碁
 「かんぺき」の正しい漢字は？｜完璧｜完壁
 パソコンの「頭脳」と呼ばれる部品は？｜CPU｜メモリ
 世界で一番広い海は？｜太平洋｜大西洋
-今日の「3つの約束」にあったのは？｜責めない｜しゃべらない
-桜島が大きく噴火して大隅半島と陸続きになったのは？｜大正時代｜昭和時代
-吉田先生が好きなのは？｜麻雀｜囲碁
 日本で一番長い川は？｜信濃川｜利根川
 日本で一番大きい湖は？｜琵琶湖｜霞ヶ浦
 西郷隆盛が生まれたのは今の何県？｜鹿児島県｜山口県
@@ -301,8 +304,6 @@ const SAMPLE={teams:'Aチーム\nBチーム\nCチーム',per:10,title:'マグマ
 光と音、速く伝わるのはどっち？｜光｜音
 メガバイト（MB）の次に大きい単位は？｜ギガバイト（GB）｜キロバイト（KB）
 富士山がまたがっているのは？｜静岡県と山梨県｜長野県と山梨県
-テラスの部屋にある椅子は何個？（面談室の椅子はのぞく）｜17個｜21個
-カフェ券は何日通うと1枚もらえる？｜3日で1枚｜5日で1枚
 日本で一番人口が多い都道府県は？｜東京都｜大阪府
 日本の一番南にある島は？｜沖ノ鳥島｜与那国島
 1年で一番昼が長い日は？｜夏至｜冬至
@@ -311,8 +312,7 @@ const SAMPLE={teams:'Aチーム\nBチーム\nCチーム',per:10,title:'マグマ
 1リットルは何ミリリットル？｜1000mL｜100mL
 サッカーは1チーム何人で試合をする？｜11人｜9人
 地球のまわりを回っている衛星は？｜月｜火星
-桜島があるのは？｜錦江湾｜有明海
-テラスの生徒は、男子と女子どっちが多い？｜男子｜女子`};
+桜島があるのは？｜錦江湾｜有明海`};
 
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem('torokko-cfg')||'null')}catch(e){}
 cfg=Object.assign({},SAMPLE,cfg||{});
@@ -323,6 +323,7 @@ try{if(!localStorage.getItem('torokko-trim20')){cfg.qs=cfg.qs.split('\n').filter
 try{if(!localStorage.getItem('torokko-add10')){if(!/信濃川/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n日本で一番長い川は？｜信濃川｜利根川\n日本で一番大きい湖は？｜琵琶湖｜霞ヶ浦\n西郷隆盛が生まれたのは今の何県？｜鹿児島県｜山口県\n水が氷になり始める温度は？｜0℃｜4℃\nキーボードの「Ctrl＋Z」でできるのは？｜元に戻す｜保存\n光と音、速く伝わるのはどっち？｜光｜音\nメガバイト（MB）の次に大きい単位は？｜ギガバイト（GB）｜キロバイト（KB）\n富士山がまたがっているのは？｜静岡県と山梨県｜長野県と山梨県\n太陽系で一番大きい惑星は？｜木星｜土星\n英語で「月曜日」は？｜Monday｜Sunday';localStorage.setItem('torokko-add10','1')}}catch(e){}
 if(!/吉田先生が好きなのは/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n吉田先生が好きなのは？｜麻雀｜囲碁';
 try{if(!localStorage.getItem('torokko-gender')){if(cfg.qs.includes('国会議事堂があるのは？｜東京都｜京都府'))cfg.qs=cfg.qs.replace('国会議事堂があるのは？｜東京都｜京都府','テラスの生徒は、男子と女子どっちが多い？｜男子｜女子');localStorage.setItem('torokko-gender','1')}}catch(e){}
+try{if(!localStorage.getItem('torokko-five5')){cfg.teams=SAMPLE.teams;cfg.per=SAMPLE.per;cfg.qs=SAMPLE.qs;localStorage.setItem('torokko-five5','1')}}catch(e){}
 try{localStorage.setItem('torokko-cfg',JSON.stringify(cfg))}catch(e){}/* keep upgrades */
 function fill(){$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fTitle').value=cfg.title;$('fWait').value=cfg.wait;$('fLimit').value=cfg.limit;$('fShuf').checked=!!cfg.shuf;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}
 function read(){const pp=parseInt($('fPer').value,10);const _tp={teams:$('fTeams').value,per:clamp(isNaN(pp)?10:pp,1,50)};const w=parseFloat($('fWait').value);const lm=parseFloat($('fLimit').value);cfg={title:$('fTitle').value.trim()||SAMPLE.title,wait:clamp(isNaN(w)?3:w,1,15),limit:clamp(isNaN(lm)?10:Math.round(lm),0,120),shuf:$('fShuf').checked,qs:$('fQs').value};
@@ -665,7 +666,7 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;T+=dt;const t
   if(st==='arrive'){exitZ-=speed*dt;if(exitZ<NEAR+.3){exitZ=null;st='vault';T=0;whiteF=1;S.goal();setRumble(.03)}}
   if(st==='vault'){speed=Math.max(0,speed-dt*6);if(T>1.6){st='goal';const ok=res.filter(Boolean).length;if(ok)confetti();
     SCORES[ti]={ok};const nx=nextUnplayed();pendingTeam=nx;if(nx>=0)overlay('goal',ok===Q.length?'完全制覇！':`${TEAMS[ti]} ゴール！`,`${Q.length}問中 ${ok}問 正解　お宝ゲット！`,'',`スペースかタップで次の ${TEAMS[nx]} へ　／　Q でメニュー`);
-    else{const best=Math.max(...TEAMS.map((_,i)=>SCORES[i]?SCORES[i].ok:0)),wins=TEAMS.filter((_,i)=>(SCORES[i]?SCORES[i].ok:0)===best);overlay('goal',wins.length>1?'引き分け！':`${wins[0]} の勝ち！`,TEAMS.map((t,i)=>`${t}：${SCORES[i]?SCORES[i].ok:0}問正解`).join('　／　'),'','スペースかタップでメニューへ')}}}
+    else{const best=Math.max(...TEAMS.map((_,i)=>SCORES[i]?SCORES[i].ok:0)),wins=TEAMS.filter((_,i)=>(SCORES[i]?SCORES[i].ok:0)===best);overlay('goal',TEAMS.length===1?'おつかれさま！':wins.length>1?'引き分け！':`${wins[0]} の勝ち！`,TEAMS.map((t,i)=>`${t}：${SCORES[i]?SCORES[i].ok:0}問正解`).join('　／　'),'','スペースかタップでメニューへ')}}}
   if(st==='ngrun'&&cliff.z<.9){st='fall';T=0;S.fall();setRumble(0);hideSigns()}
   if(st==='fall'){/* over the edge: drop and pitch down toward the magma */
     speed=lerp(speed,7,.05);V.camY=CH0-4.2*T*T;V.hy=baseHy()-clamp(T/.75,0,1)*H*.62;V.roll=Math.sin(T*6)*.03;
