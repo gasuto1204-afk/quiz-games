@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>5ボム・チャレンジ</title>
+<title>ファイブボンバー</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -34,6 +34,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @keyframes hb{50%{box-shadow:0 6px 0 #0005,0 12px 34px #ffffff66}}
 .hero .note{font-size:13px}
 .hero .tbtn .t1{font-size:clamp(19px,1.9vw,24px)!important;white-space:nowrap}
+.nsel{display:flex;gap:10px;align-items:center;justify-content:flex-start;flex-wrap:wrap;margin:6px 0 14px;font-weight:800;font-size:20px}
+.nsel button{min-width:88px;min-height:52px;font-size:22px;font-weight:900;border-radius:999px;background:#fff;color:#333;border:3px solid #0000001f;box-shadow:0 4px 0 #0002;cursor:pointer}
+.nsel button.on{background:#ff7a1a;color:#fff;border-color:#ff7a1a}
 .cfgbox>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;font-weight:800;padding:10px 22px;border-radius:999px;background:#fff;border:1px solid #0000001a;box-shadow:0 4px 14px #0000001a;min-height:44px;margin-bottom:4px}
 .cfgbox>summary::-webkit-details-marker{display:none}
 .cfgbox[open]>summary{margin-bottom:16px}
@@ -96,8 +99,9 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:3px;border-
 <rect x="868" y="300" width="104" height="54" rx="9" fill="#3a3f55"/><rect x="872" y="304" width="96" height="46" rx="6" fill="#200604"/>
 <text class="led" x="920" y="341" text-anchor="middle" font-size="40" font-weight="700" fill="#ff3b2a" font-family="Courier New, monospace">30</text></g>
 <g><g transform="translate(650 480) scale(.82)"><circle cx="0" cy="-44" r="24" fill="#f6d2b8"/><path d="M-24 -46 Q0 -80 24 -46 Q0 -60 -24 -46Z" fill="#2a1a12"/><circle cx="-8" cy="-42" r="3" fill="#222"/><circle cx="8" cy="-42" r="3" fill="#222"/><path d="M-36 -10 Q0 -30 36 -10 L36 0 L-36 0Z" fill="#1e90ff"/><rect x="-52" y="0" width="104" height="90" rx="8" fill="#fff" stroke="#b9c0d6" stroke-width="2"/><rect x="-52" y="0" width="104" height="10" rx="5" fill="#1e90ff"/><rect x="-42" y="30" width="84" height="34" rx="5" fill="#16224a"/></g><g transform="translate(745 480) scale(.82)"><circle cx="0" cy="-44" r="24" fill="#eebf98"/><path d="M-24 -46 Q0 -80 24 -46 Q0 -60 -24 -46Z" fill="#4a2c1a"/><circle cx="-8" cy="-42" r="3" fill="#222"/><circle cx="8" cy="-42" r="3" fill="#222"/><path d="M-36 -10 Q0 -30 36 -10 L36 0 L-36 0Z" fill="#22c55e"/><rect x="-52" y="0" width="104" height="90" rx="8" fill="#fff" stroke="#b9c0d6" stroke-width="2"/><rect x="-52" y="0" width="104" height="10" rx="5" fill="#22c55e"/><rect x="-42" y="30" width="84" height="34" rx="5" fill="#16224a"/></g><g transform="translate(840 480) scale(.82)"><circle cx="0" cy="-44" r="24" fill="#e0a77f"/><path d="M-24 -46 Q0 -80 24 -46 Q0 -60 -24 -46Z" fill="#161616"/><circle cx="-8" cy="-42" r="3" fill="#222"/><circle cx="8" cy="-42" r="3" fill="#222"/><path d="M-36 -10 Q0 -30 36 -10 L36 0 L-36 0Z" fill="#f5c400"/><rect x="-52" y="0" width="104" height="90" rx="8" fill="#fff" stroke="#b9c0d6" stroke-width="2"/><rect x="-52" y="0" width="104" height="10" rx="5" fill="#f5c400"/><rect x="-42" y="30" width="84" height="34" rx="5" fill="#16224a"/></g><g transform="translate(935 480) scale(.82)"><circle cx="0" cy="-44" r="24" fill="#f3cdb0"/><path d="M-24 -46 Q0 -80 24 -46 Q0 -60 -24 -46Z" fill="#6b4423"/><circle cx="-8" cy="-42" r="3" fill="#222"/><circle cx="8" cy="-42" r="3" fill="#222"/><path d="M-36 -10 Q0 -30 36 -10 L36 0 L-36 0Z" fill="#ff8a00"/><rect x="-52" y="0" width="104" height="90" rx="8" fill="#fff" stroke="#b9c0d6" stroke-width="2"/><rect x="-52" y="0" width="104" height="10" rx="5" fill="#ff8a00"/><rect x="-42" y="30" width="84" height="34" rx="5" fill="#16224a"/></g><g transform="translate(1030 480) scale(.82)"><circle cx="0" cy="-44" r="24" fill="#d8996f"/><path d="M-24 -46 Q0 -80 24 -46 Q0 -60 -24 -46Z" fill="#3a2418"/><circle cx="-8" cy="-42" r="3" fill="#222"/><circle cx="8" cy="-42" r="3" fill="#222"/><path d="M-36 -10 Q0 -30 36 -10 L36 0 L-36 0Z" fill="#ff3b5c"/><rect x="-52" y="0" width="104" height="90" rx="8" fill="#fff" stroke="#b9c0d6" stroke-width="2"/><rect x="-52" y="0" width="104" height="10" rx="5" fill="#ff3b5c"/><rect x="-42" y="30" width="84" height="34" rx="5" fill="#16224a"/></g><g transform="translate(1125 480) scale(.82)"><circle cx="0" cy="-44" r="24" fill="#f6d2b8"/><path d="M-24 -46 Q0 -80 24 -46 Q0 -60 -24 -46Z" fill="#2a1a12"/><circle cx="-8" cy="-42" r="3" fill="#222"/><circle cx="8" cy="-42" r="3" fill="#222"/><path d="M-36 -10 Q0 -30 36 -10 L36 0 L-36 0Z" fill="#a855f7"/><rect x="-52" y="0" width="104" height="90" rx="8" fill="#fff" stroke="#b9c0d6" stroke-width="2"/><rect x="-52" y="0" width="104" height="10" rx="5" fill="#a855f7"/><rect x="-42" y="30" width="84" height="34" rx="5" fill="#16224a"/></g></g></svg></div><div class="shade"></div><div class="hcont"><span class="kicker">BOMB QUIZ STAGE</span>
-<h1 id="sTitle">5ボム・チャレンジ</h1>
+<h1 id="sTitle">ファイブボンバー</h1>
 <p class="lead">爆弾が落ちる前に、全員で答えをつなげ！</p>
+<div class="nsel" id="nsel"><span>今日の人数：</span><button type="button" data-n="6">6人</button><button type="button" data-n="5">5人</button><button type="button" data-n="4">4人</button></div>
 <div class="tsel" id="tsel"><div class="tsh"><h2>どのチームが挑戦する？</h2><button type="button" class="sub" id="bScoreReset">記録をリセット</button></div><div class="tbtns" id="teamBtns"></div></div>
 </div></header>
 <details class="cfgbox"><summary>⚙ 設定（チーム・問題・時間など）</summary>
@@ -262,7 +266,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const COLS=['#1e90ff','#22c55e','#f5c400','#ff8a00','#ff3b5c','#a855f7','#06b6d4','#a16207'];
-const SAMPLE={title:'6ボム・チャレンジ',sec:30,need:6,teams:'Aチーム\nBチーム\nCチーム',per:5,players:'1番\n2番\n3番\n4番\n5番\n6番',qs:
+const SAMPLE={title:'ファイブボンバー',sec:30,need:6,teams:'Aチーム\nBチーム\nCチーム',per:5,players:'1番\n2番\n3番\n4番\n5番\n6番',qs:
 `テラスにあるSwitchのゲームを答えよ｜マリオカート、マリオジャンボリー、ピコパーク、オーバークック、アルティメットチキンホース、アンレイルド、ボンバーマン、ぷよぷよテトリス、大乱闘スマッシュブラザーズ、リズム天国
 十二支｜子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥
 テラスにいる・いた先生の名前を答えよ（サポート・アルバイトの先生も含む）｜吉田先生、吉崎先生、宮内先生、片瀬先生、小田先生、下田平先生、村永先生、酒匂先生、万福先生、中村先生、米山先生、佐藤先生、松井先生、高橋先生、黒田先生、守口先生、湯地先生
@@ -288,6 +292,8 @@ try{if(!localStorage.getItem('fivebomb-terrace')){if(/キーボードにある�
   localStorage.setItem('fivebomb-terrace','1')}}catch(e){}
 try{if(!localStorage.getItem('fivebomb-six2')){const pl=cfg.players.split('\n').map(s=>s.trim()).filter(Boolean);if(pl.length===5){pl.push('6番');cfg.players=pl.join('\n')}if(cfg.need===5)cfg.need=6;localStorage.setItem('fivebomb-six2','1')}}catch(e){}
 try{if(!localStorage.getItem('fivebomb-six')){if(cfg.players.trim()==='1番\n2番\n3番\n4番\n5番'){cfg.players=SAMPLE.players}if(cfg.need===5)cfg.need=6;if(cfg.title==='5ボム・チャレンジ')cfg.title=SAMPLE.title;localStorage.setItem('fivebomb-six','1')}}catch(e){}
+try{if(!localStorage.getItem('fivebomb-teamC2')){const tl=cfg.teams.split('\n').map(s=>s.trim()).filter(Boolean);if(tl.length===2&&tl[0]==='Aチーム'&&tl[1]==='Bチーム')cfg.teams='Aチーム\nBチーム\nCチーム';const nq=cfg.qs.split('\n').filter(s=>s.trim()).length;if(nq<15&&/十二支/.test(cfg.qs))cfg.qs=SAMPLE.qs;localStorage.setItem('fivebomb-teamC2','1')}}catch(e){}
+try{if(!localStorage.getItem('fivebomb-name')){if(/^\d+ボム・チャレンジ$/.test((cfg.title||'').trim()))cfg.title='ファイブボンバー';localStorage.setItem('fivebomb-name','1')}}catch(e){}
 try{localStorage.setItem('fivebomb-cfg',JSON.stringify(cfg))}catch(e){}/* keep upgrades */
 function fill(){$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fTitle').value=cfg.title;$('fSec').value=cfg.sec;$('fNeed').value=cfg.need;$('fPlayers').value=cfg.players;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}
 function read(){const pp=parseInt($('fPer').value,10);cfg={teams:$('fTeams').value,per:clamp(isNaN(pp)?5:pp,1,20),title:$('fTitle').value.trim()||SAMPLE.title,sec:clamp(Math.round(+$('fSec').value)||30,5,300),need:clamp(Math.round(+$('fNeed').value)||5,1,10),players:$('fPlayers').value,qs:$('fQs').value};
@@ -441,6 +447,10 @@ function renderTeamBtns(){const t=teamList(),p=parseInt($('fPer').value,10)||1,b
     b.onclick=()=>startGame(i);box.appendChild(b)})}
 ['fTeams','fPer','fQs'].forEach(id=>$(id).addEventListener('input',renderTeamBtns));
 $('bScoreReset').addEventListener('click',()=>{SCORES=[];renderTeamBtns()});
+function setN(n){const cur=$('fPlayers').value.split('\n').map(s=>s.trim()).filter(Boolean);const pl=[];for(let i=0;i<n;i++)pl.push(cur[i]&&!/^\d+番$/.test(cur[i])?cur[i]:(i+1)+'番');
+  $('fPlayers').value=pl.join('\n');$('fNeed').value=n;read();fill();teamNote();renderTeamBtns();markN()}
+function markN(){document.querySelectorAll('#nsel button').forEach(b=>b.classList.toggle('on',+b.dataset.n===cfg.need))}
+document.querySelectorAll('#nsel button').forEach(b=>b.addEventListener('click',()=>setN(+b.dataset.n)));
 function nextUnplayed(){const n=TEAMS.length;for(let k=1;k<=n;k++){const j=(ti+k)%n;if(SCORES[j]==null)return j}return -1}
 $('menuBtn').addEventListener('click',()=>quit());
 renderTeamBtns();
@@ -463,5 +473,6 @@ document.addEventListener('keydown',e=>{
   if(f||k===' '){e.preventDefault();if(f){A();f()}}
 });
 }
+try{markN()}catch(e){}
 </script>
 </body></html>
