@@ -312,7 +312,7 @@ const SAMPLE={teams:'Aチーム\nBチーム\nCチーム',per:10,title:'マグマ
 サッカーは1チーム何人で試合をする？｜11人｜9人
 地球のまわりを回っている衛星は？｜月｜火星
 桜島があるのは？｜錦江湾｜有明海
-国会議事堂があるのは？｜東京都｜京都府`};
+テラスの生徒は、男子と女子どっちが多い？｜男子｜女子`};
 
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem('torokko-cfg')||'null')}catch(e){}
 cfg=Object.assign({},SAMPLE,cfg||{});
@@ -322,6 +322,7 @@ try{if(!localStorage.getItem('torokko-swap419')){const L=cfg.qs.split('\n');cons
 try{if(!localStorage.getItem('torokko-trim20')){cfg.qs=cfg.qs.split('\n').filter(l=>!/^1GBはだいたい何MB/.test(l.trim())).join('\n');localStorage.setItem('torokko-trim20','1')}}catch(e){}
 try{if(!localStorage.getItem('torokko-add10')){if(!/信濃川/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n日本で一番長い川は？｜信濃川｜利根川\n日本で一番大きい湖は？｜琵琶湖｜霞ヶ浦\n西郷隆盛が生まれたのは今の何県？｜鹿児島県｜山口県\n水が氷になり始める温度は？｜0℃｜4℃\nキーボードの「Ctrl＋Z」でできるのは？｜元に戻す｜保存\n光と音、速く伝わるのはどっち？｜光｜音\nメガバイト（MB）の次に大きい単位は？｜ギガバイト（GB）｜キロバイト（KB）\n富士山がまたがっているのは？｜静岡県と山梨県｜長野県と山梨県\n太陽系で一番大きい惑星は？｜木星｜土星\n英語で「月曜日」は？｜Monday｜Sunday';localStorage.setItem('torokko-add10','1')}}catch(e){}
 if(!/吉田先生が好きなのは/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n吉田先生が好きなのは？｜麻雀｜囲碁';
+try{if(!localStorage.getItem('torokko-gender')){if(cfg.qs.includes('国会議事堂があるのは？｜東京都｜京都府'))cfg.qs=cfg.qs.replace('国会議事堂があるのは？｜東京都｜京都府','テラスの生徒は、男子と女子どっちが多い？｜男子｜女子');localStorage.setItem('torokko-gender','1')}}catch(e){}
 try{localStorage.setItem('torokko-cfg',JSON.stringify(cfg))}catch(e){}/* keep upgrades */
 function fill(){$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fTitle').value=cfg.title;$('fWait').value=cfg.wait;$('fLimit').value=cfg.limit;$('fShuf').checked=!!cfg.shuf;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}
 function read(){const pp=parseInt($('fPer').value,10);const _tp={teams:$('fTeams').value,per:clamp(isNaN(pp)?10:pp,1,50)};const w=parseFloat($('fWait').value);const lm=parseFloat($('fLimit').value);cfg={title:$('fTitle').value.trim()||SAMPLE.title,wait:clamp(isNaN(w)?3:w,1,15),limit:clamp(isNaN(lm)?10:Math.round(lm),0,120),shuf:$('fShuf').checked,qs:$('fQs').value};

@@ -242,7 +242,7 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const SAMPLE={title:'風船サバイバル',limit:20,start:100,teams:'Aチーム\nBチーム\nCチーム',per:10,names:'1番\n2番\n3番\n4番\n5番',qs:
+const SAMPLE={title:'風船サバイバル',limit:25,start:100,teams:'Aチーム\nBチーム\nCチーム',per:10,names:'1番\n2番\n3番\n4番\n5番',qs:
 `「朝ごはんをあまり・全く食べない」と答えた中学3年生は約何％？（2024年 全国調査）｜9
 「犬と猫なら犬派」と答えた大人（20〜69歳）は約何％？（2025年 民間調査）｜61
 「好きな食べ物は最後に食べる派」の大人（20〜69歳）は約何％？（2025年 民間調査）｜65
@@ -283,9 +283,10 @@ try{if(!localStorage.getItem('balloon-easy')){if(/広島県の調査|1kmのう�
 try{if(!localStorage.getItem('balloon-bc')){if(/じゃんけんで、あいこ|広島県の調査|1kmのうち、300mは何|1分のうち、12秒/.test(cfg.qs))cfg.qs=SAMPLE.qs;localStorage.setItem('balloon-bc','1')}}catch(e){}
 try{if(!localStorage.getItem('balloon-nepu')){if(/食料自給率|じゃんけんで、あいこ|1kmのうち、300mは何|1分のうち、12秒/.test(cfg.qs))cfg.qs=SAMPLE.qs;localStorage.setItem('balloon-nepu','1')}}catch(e){}
 try{if(!localStorage.getItem('balloon-r4')){if(/コインを1回投げて|果汁100％|食料自給率|じゃんけんで、あいこ/.test(cfg.qs))cfg.qs=SAMPLE.qs;localStorage.setItem('balloon-r4','1')}}catch(e){}
+try{if(!localStorage.getItem('balloon-25s')){if(cfg.limit===20)cfg.limit=25;localStorage.setItem('balloon-25s','1')}}catch(e){}
 try{localStorage.setItem('balloon-cfg',JSON.stringify(cfg))}catch(e){}/* keep upgrades */
 function fill(){$('fLimit').value=cfg.limit;$('fTitle').value=cfg.title;$('fStart').value=cfg.start;$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fNames').value=cfg.names;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}
-function read(){const s=parseInt($('fStart').value,10);const pp=parseInt($('fPer').value,10),lm=parseInt($('fLimit').value,10);cfg={limit:clamp(isNaN(lm)?20:lm,0,120),title:$('fTitle').value.trim()||SAMPLE.title,teams:$('fTeams').value,per:clamp(isNaN(pp)?10:pp,1,50),start:clamp(isNaN(s)?100:s,10,200),names:$('fNames').value,qs:$('fQs').value};
+function read(){const s=parseInt($('fStart').value,10);const pp=parseInt($('fPer').value,10),lm=parseInt($('fLimit').value,10);cfg={limit:clamp(isNaN(lm)?25:lm,0,120),title:$('fTitle').value.trim()||SAMPLE.title,teams:$('fTeams').value,per:clamp(isNaN(pp)?10:pp,1,50),start:clamp(isNaN(s)?100:s,10,200),names:$('fNames').value,qs:$('fQs').value};
   try{localStorage.setItem('balloon-cfg',JSON.stringify(cfg))}catch(e){}}
 const parseQs=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split(/[|｜]/).map(s=>s.trim())).filter(p=>p.length>=2&&p[0]&&!isNaN(parseFloat(p[1].replace(/[％%]/,'')))).map(p=>({q:p[0],a:Math.round(clamp(parseFloat(p[1].replace(/[％%]/,'')),0,100))}));
 let IMGS={};try{IMGS=JSON.parse(localStorage.getItem('balloon-imgs')||'{}')}catch(e){IMGS={}}
