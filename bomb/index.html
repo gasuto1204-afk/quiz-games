@@ -381,7 +381,8 @@ const BURST=`<svg viewBox="-100 -100 200 200"><polygon fill="#ffd400" stroke="#f
 /* ---- game ---- */
 let G=null,raf=0;
 const ov=$('ov'),lanes=$('lanes');
-const curIdx=()=>G.filled.length%G.pl.length;
+const idxAt=k=>{const n=G.pl.length,l=Math.floor(k/n),q=k%n;return l%2?n-1-q:q};
+const curIdx=()=>idxAt(G.filled.length);
 const isWrap=()=>cfg.wrap>0&&G.qi>=cfg.wrap-1;
 const NEED=()=>isWrap()?G.pl.length*2:cfg.need;
 const SEC=()=>isWrap()?cfg.wrapSec:cfg.sec;
@@ -401,7 +402,7 @@ function teamIntro(){G.phase='team';G.qi=0;G.res=[];G.qs=teamQs();G.filled=[];G.
 function prep(){Object.assign(G,{phase:'ready',filled:[],left:SEC()*1000,tk:null});document.querySelectorAll('.pod.burnt').forEach(p=>p.classList.remove('burnt'));
   $('qno').textContent=`${TEAMS[ti]}　第${G.qi+1}問 / 全${G.qs.length}問`;$('qtext').textContent='？？？';$('qneed').textContent=isWrap()?`${NEED()}個答えろ（折り返し）`:`${cfg.need}つ答えろ`;
   document.querySelectorAll('.burst').forEach(b=>b.remove());$('drop').style.visibility='';
-  render();overlay('ready',`第${G.qi+1}問`,isWrap()?`🔁 折り返しあり！ 全員で${NEED()}個答えろ（最後の人の次は、また最初の人へ）`:'',null,'スタッフ：スペースキー（またはリモコンの「進む」）でお題を出して開始')}
+  render();overlay('ready',`第${G.qi+1}問`,isWrap()?`🔁 折り返しあり！ 全員で${NEED()}個答えろ（最後の人がもう一度答えて、逆の順番で戻る）`:'',null,'スタッフ：スペースキー（またはリモコンの「進む」）でお題を出して開始')}
 function render(){
   const c=(G.phase==='play'||G.phase==='ready')?curIdx():-1;
   const n0=G.pl.length,live=G.phase==='play'||G.phase==='ready',ls=live?Math.floor(G.filled.length/n0)*n0:Math.max(0,Math.floor((G.filled.length-1)/n0)*n0);const done={};G.filled.slice(ls).forEach(f=>done[f.pi]=1);
@@ -411,7 +412,7 @@ function render(){
   layout()}
 function layout(){if(!G)return;const W=lanes.clientWidth,H=lanes.clientHeight,n=G.pl.length,gap=parseFloat(getComputedStyle(lanes).columnGap)||0;
   const lw=(W-gap*(n-1))/n,B=Math.max(48,Math.min(lw*.5,H*.24)),bh=B*225/200,pe=document.querySelector('.person'),ph=pe?pe.offsetHeight:0;
-  const i=G.phase==='play'||G.phase==='ready'?curIdx():Math.max(0,(G.filled.length-1+(G.phase==='boom'?1:0))%n);
+  const i=G.phase==='play'||G.phase==='ready'?curIdx():idxAt(Math.max(0,G.filled.length-1+(G.phase==='boom'?1:0)));
   const frac=clamp(G.left/(SEC()*1000),0,1),y=(1-frac)*Math.max(0,H-bh-ph*.78);
   const drop=$('drop');drop.style.width=B+'px';drop.style.transform=`translateX(${i*(lw+gap)+lw/2-B/2}px)`;
   $('bomb').style.width=B+'px';$('bomb').style.top=y+'px';$('rope').style.height=(y+B*.16)+'px';
