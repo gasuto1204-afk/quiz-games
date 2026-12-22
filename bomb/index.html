@@ -110,6 +110,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:3px;border-
     <label for="fTitle">画面のタイトル</label><input id="fTitle">
     <div class="row"><div><label for="fSec">制限時間（秒）</label><input id="fSec" type="number" min="5" max="300"></div>
     <div><label for="fNeed">必要な正解数</label><input id="fNeed" type="number" min="1" max="10"></div></div>
+    <div class="row2"><div><label for="fWrap">折り返し（各チームの何問目から？ 0でなし）</label><input id="fWrap" type="number" min="0" max="20"></div><div><label for="fWrapSec">折り返し問題の制限時間（秒）</label><input id="fWrapSec" type="number" min="5" max="300"></div></div>
     <label for="fTeams">チーム名（1行に1チーム・この順に挑戦）</label><textarea id="fTeams" rows="2"></textarea>
     <label for="fPer">1チームの問題数</label><input id="fPer" type="number" min="1" max="20">
     <label for="fPlayers">解答者（1行に1人・左から答える順・最大8人）</label><textarea id="fPlayers" rows="6"></textarea>
@@ -266,23 +267,23 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const COLS=['#1e90ff','#22c55e','#f5c400','#ff8a00','#ff3b5c','#a855f7','#06b6d4','#a16207'];
-const SAMPLE={title:'ファイブボンバー',sec:30,need:6,teams:'Aチーム\nBチーム\nCチーム',per:5,players:'1番\n2番\n3番\n4番\n5番\n6番',qs:
+const SAMPLE={wrap:4,wrapSec:60,title:'ファイブボンバー',sec:30,need:6,teams:'Aチーム\nBチーム\nCチーム',per:5,players:'1番\n2番\n3番\n4番\n5番\n6番',qs:
 `テラスにあるSwitchのゲームを答えよ｜マリオカート、マリオジャンボリー、ピコパーク、オーバークック、アルティメットチキンホース、アンレイルド、ボンバーマン、ぷよぷよテトリス、大乱闘スマッシュブラザーズ、リズム天国
 十二支｜子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥
 テラスにいる・いた先生の名前を答えよ（サポート・アルバイトの先生も含む）｜吉田先生、吉崎先生、宮内先生、片瀬先生、小田先生、下田平先生、村永先生、酒匂先生、万福先生、中村先生、米山先生、佐藤先生、松井先生、高橋先生、黒田先生、守口先生、湯地先生
-「？ティー（ティ）」という言葉｜レモンティー、ミルクティー、アイスティー、ストレートティー、パーティー、セーフティー、ペナルティー、アイデンティティー、コミュニティー、シティー、ユーティリティー、ロイヤリティー
-「？パン」という言葉｜メロンパン、あんパン、カレーパン、食パン、ジャムパン、クリームパン、コッペパン、チョコパン、フライパン、短パン、ジーパン、海パン
+「？ティー（ティ）」という言葉｜レモンティー、ミルクティー、アイスティー、ストレートティー、パーティー、セーフティー、ペナルティー、アイデンティティー、コミュニティー、シティー、ユーティリティー、ロイヤリティー、ハーブティー、ジャスミンティー、フルーツティー
+「？パン」という言葉｜メロンパン、あんパン、カレーパン、食パン、ジャムパン、クリームパン、コッペパン、チョコパン、フライパン、短パン、ジーパン、海パン、ぶどうパン、揚げパン、蒸しパン、フランスパン
 鹿児島の名物・特産品｜黒豚、さつまいも、桜島大根、しろくま、かるかん、さつま揚げ、黒酢、知覧茶、きびなご、ぶり
 12星座｜おひつじ座、おうし座、ふたご座、かに座、しし座、おとめ座、てんびん座、さそり座、いて座、やぎ座、みずがめ座、うお座
 動物が入っていることわざ・四字熟語｜猫に小判、犬も歩けば棒に当たる、猿も木から落ちる、豚に真珠、馬の耳に念仏、虎の威を借る狐、二兎を追う者は一兎をも得ず、鶴の一声、蛙の子は蛙、竜頭蛇尾、一石二鳥、鶏口牛後、画竜点睛
-「？ボール」という言葉｜サッカーボール、バレーボール、ドッジボール、ソフトボール、ハンドボール、バスケットボール、ベースボール、ミートボール、段ボール、ミラーボール、スノーボール
-「？ケーキ」という言葉｜ショートケーキ、チーズケーキ、パンケーキ、ホットケーキ、カップケーキ、チョコレートケーキ、ロールケーキ、パウンドケーキ、シフォンケーキ、スポンジケーキ
+「？ボール」という言葉｜サッカーボール、バレーボール、ドッジボール、ソフトボール、ハンドボール、バスケットボール、ベースボール、ミートボール、段ボール、ミラーボール、スノーボール、ゴルフボール、テニスボール、ピンポンボール、ビーチボール、ドラゴンボール
+「？ケーキ」という言葉｜ショートケーキ、チーズケーキ、パンケーキ、ホットケーキ、カップケーキ、チョコレートケーキ、ロールケーキ、パウンドケーキ、シフォンケーキ、スポンジケーキ、ウェディングケーキ、フルーツケーキ、アイスケーキ、バースデーケーキ
 九州・沖縄地方の県｜福岡県、佐賀県、長崎県、熊本県、大分県、宮崎県、鹿児島県、沖縄県
 太陽系の惑星｜水星、金星、地球、火星、木星、土星、天王星、海王星
 天気を表す言葉｜晴れ、快晴、くもり、雨、にわか雨、夕立、雪、みぞれ、あられ、ひょう、雷、霧、台風、嵐
-「？ライス」という言葉｜カレーライス、オムライス、ハヤシライス、チキンライス、ガーリックライス、タコライス、バターライス、ターメリックライス、サフランライス
-「？マン」という言葉｜サラリーマン、カメラマン、ガードマン、ビジネスマン、スポーツマン、ウルトラマン、アンパンマン、スーパーマン、バットマン、ピーマン
-「？ジュース」という言葉｜オレンジジュース、リンゴジュース、トマトジュース、グレープジュース、野菜ジュース、ミックスジュース、パインジュース、メロンジュース
+「？ライス」という言葉｜カレーライス、オムライス、ハヤシライス、チキンライス、ガーリックライス、タコライス、バターライス、ターメリックライス、サフランライス、ケチャップライス、ロコモコライス、ホワイトライス、ブラウンライス、ワイルドライス
+「？マン」という言葉｜サラリーマン、カメラマン、ガードマン、ビジネスマン、スポーツマン、ウルトラマン、アンパンマン、スーパーマン、バットマン、ピーマン、ガンマン、セールスマン、ポストマン
+「？ジュース」という言葉｜オレンジジュース、リンゴジュース、トマトジュース、グレープジュース、野菜ジュース、ミックスジュース、パインジュース、メロンジュース、ぶどうジュース、もも（ピーチ）ジュース、マンゴージュース、にんじんジュース、みかんジュース
 旧暦の月の呼び方（和風月名）｜睦月、如月、弥生、卯月、皐月、水無月、文月、葉月、長月、神無月、霜月、師走
 黄色い花の名前｜ひまわり、たんぽぽ、菜の花、マリーゴールド、ミモザ、フリージア、パンジー、チューリップ、水仙、福寿草、山吹、れんぎょう
 数字が入っていることわざ・四字熟語｜石の上にも三年、三人寄れば文殊の知恵、早起きは三文の徳、七転び八起き、仏の顔も三度まで、百聞は一見にしかず、千里の道も一歩から、一石二鳥、十人十色、一期一会、四苦八苦、八方美人、三日坊主
@@ -302,9 +303,10 @@ try{if(!localStorage.getItem('fivebomb-six')){if(cfg.players.trim()==='1番\n2�
 try{if(!localStorage.getItem('fivebomb-teamC2')){const tl=cfg.teams.split('\n').map(s=>s.trim()).filter(Boolean);if(tl.length===2&&tl[0]==='Aチーム'&&tl[1]==='Bチーム')cfg.teams='Aチーム\nBチーム\nCチーム';const nq=cfg.qs.split('\n').filter(s=>s.trim()).length;if(nq<15&&/十二支/.test(cfg.qs))cfg.qs=SAMPLE.qs;localStorage.setItem('fivebomb-teamC2','1')}}catch(e){}
 try{if(!localStorage.getItem('fivebomb-name')){if(/^\d+ボム・チャレンジ$/.test((cfg.title||'').trim()))cfg.title='ファイブボンバー';localStorage.setItem('fivebomb-name','1')}}catch(e){}
 try{if(!localStorage.getItem('fivebomb-words')){if(/十二支/.test(cfg.qs)&&!/「？パン」/.test(cfg.qs))cfg.qs=SAMPLE.qs;if(cfg.per!==5)cfg.per=5;localStorage.setItem('fivebomb-words','1')}}catch(e){}
+try{if(!localStorage.getItem('fivebomb-wrap')){if(/「？パン」/.test(cfg.qs)&&!/フランスパン/.test(cfg.qs))cfg.qs=SAMPLE.qs;if(cfg.wrap==null)cfg.wrap=4;if(!cfg.wrapSec)cfg.wrapSec=60;localStorage.setItem('fivebomb-wrap','1')}}catch(e){}
 try{localStorage.setItem('fivebomb-cfg',JSON.stringify(cfg))}catch(e){}/* keep upgrades */
-function fill(){$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fTitle').value=cfg.title;$('fSec').value=cfg.sec;$('fNeed').value=cfg.need;$('fPlayers').value=cfg.players;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}
-function read(){const pp=parseInt($('fPer').value,10);cfg={teams:$('fTeams').value,per:clamp(isNaN(pp)?5:pp,1,20),title:$('fTitle').value.trim()||SAMPLE.title,sec:clamp(Math.round(+$('fSec').value)||30,5,300),need:clamp(Math.round(+$('fNeed').value)||5,1,10),players:$('fPlayers').value,qs:$('fQs').value};
+function fill(){if(cfg.wrap==null)cfg.wrap=4;if(!cfg.wrapSec)cfg.wrapSec=60;$('fWrap').value=cfg.wrap;$('fWrapSec').value=cfg.wrapSec;$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fTitle').value=cfg.title;$('fSec').value=cfg.sec;$('fNeed').value=cfg.need;$('fPlayers').value=cfg.players;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}
+function read(){const pp=parseInt($('fPer').value,10);cfg={teams:$('fTeams').value,per:clamp(isNaN(pp)?5:pp,1,20),title:$('fTitle').value.trim()||SAMPLE.title,sec:clamp(Math.round(+$('fSec').value)||30,5,300),need:clamp(Math.round(+$('fNeed').value)||5,1,10),players:$('fPlayers').value,qs:$('fQs').value,wrap:clamp(parseInt($('fWrap').value,10)||0,0,20),wrapSec:clamp(Math.round(+$('fWrapSec').value)||60,5,300)};
   try{localStorage.setItem('fivebomb-cfg',JSON.stringify(cfg))}catch(e){}}
 const parseQs=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [q,...r]=l.split(/[|｜]/);return{q:q.trim(),a:r.join('').split(/[、,，]/).map(s=>s.trim()).filter(Boolean)}}).filter(x=>x.q);
 fill();teamNote();
@@ -380,6 +382,9 @@ const BURST=`<svg viewBox="-100 -100 200 200"><polygon fill="#ffd400" stroke="#f
 let G=null,raf=0;
 const ov=$('ov'),lanes=$('lanes');
 const curIdx=()=>G.filled.length%G.pl.length;
+const isWrap=()=>cfg.wrap>0&&G.qi>=cfg.wrap-1;
+const NEED=()=>isWrap()?G.pl.length*2:cfg.need;
+const SEC=()=>isWrap()?cfg.wrapSec:cfg.sec;
 
 let ALLQ=[],TEAMS=[],ti=0,scores=[],SCORES=[];
 const scoreText=s=>`${s.ok}問クリア`;
@@ -393,20 +398,21 @@ function startGame(t0){read();const qs=parseQs(cfg.qs);ALLQ=qs;TEAMS=cfg.teams.s
   teamIntro()}
 function teamQs(){const q=ALLQ.slice(ti*cfg.per,(ti+1)*cfg.per);return q.length?q:ALLQ.slice(0,cfg.per)}
 function teamIntro(){G.phase='team';G.qi=0;G.res=[];G.qs=teamQs();G.filled=[];G.left=cfg.sec*1000;try{document.querySelectorAll('.pod.burnt').forEach(p=>p.classList.remove('burnt'));render()}catch(e){}$('gTitle').textContent=TEAMS[ti];overlay('ready',`${TEAMS[ti]}の挑戦！`,`全${G.qs.length}問　${cfg.need}つの答えを${cfg.sec}秒以内に`,null,'スペースキーで第1問へ')}
-function prep(){Object.assign(G,{phase:'ready',filled:[],left:cfg.sec*1000,tk:null});document.querySelectorAll('.pod.burnt').forEach(p=>p.classList.remove('burnt'));
-  $('qno').textContent=`${TEAMS[ti]}　第${G.qi+1}問 / 全${G.qs.length}問`;$('qtext').textContent='？？？';$('qneed').textContent=`${cfg.need}つ答えろ`;
+function prep(){Object.assign(G,{phase:'ready',filled:[],left:SEC()*1000,tk:null});document.querySelectorAll('.pod.burnt').forEach(p=>p.classList.remove('burnt'));
+  $('qno').textContent=`${TEAMS[ti]}　第${G.qi+1}問 / 全${G.qs.length}問`;$('qtext').textContent='？？？';$('qneed').textContent=isWrap()?`${NEED()}個答えろ（折り返し）`:`${cfg.need}つ答えろ`;
   document.querySelectorAll('.burst').forEach(b=>b.remove());$('drop').style.visibility='';
-  render();overlay('ready',`第${G.qi+1}問`,'',null,'スタッフ：スペースキー（またはリモコンの「進む」）でお題を出して開始')}
+  render();overlay('ready',`第${G.qi+1}問`,isWrap()?`🔁 折り返しあり！ 全員で${NEED()}個答えろ（最後の人の次は、また最初の人へ）`:'',null,'スタッフ：スペースキー（またはリモコンの「進む」）でお題を出して開始')}
 function render(){
   const c=(G.phase==='play'||G.phase==='ready')?curIdx():-1;
-  const done={};G.filled.forEach(f=>done[f.pi]=1);
+  const n0=G.pl.length,live=G.phase==='play'||G.phase==='ready',ls=live?Math.floor(G.filled.length/n0)*n0:Math.max(0,Math.floor((G.filled.length-1)/n0)*n0);const done={};G.filled.slice(ls).forEach(f=>done[f.pi]=1);
+  if(isWrap()&&live)$('qneed').textContent=`${NEED()}個答えろ（${Math.floor(G.filled.length/n0)+1}周目）`;
   [...lanes.querySelectorAll('.lane')].forEach((l,i)=>{l.classList.toggle('now',i===c);l.classList.toggle('done',!!done[i]);l.querySelector('.st').innerHTML=done[i]?'<div class="stamp">○</div>':''});
   G.pl.forEach((_,i)=>{const p=$('pod'+i);p.classList.toggle('now',i===c);p.classList.toggle('ok',!!done[i]);p.querySelector('.an').textContent=done[i]?'正解！':''});
   layout()}
 function layout(){if(!G)return;const W=lanes.clientWidth,H=lanes.clientHeight,n=G.pl.length,gap=parseFloat(getComputedStyle(lanes).columnGap)||0;
   const lw=(W-gap*(n-1))/n,B=Math.max(48,Math.min(lw*.5,H*.24)),bh=B*225/200,pe=document.querySelector('.person'),ph=pe?pe.offsetHeight:0;
   const i=G.phase==='play'||G.phase==='ready'?curIdx():Math.max(0,(G.filled.length-1+(G.phase==='boom'?1:0))%n);
-  const frac=clamp(G.left/(cfg.sec*1000),0,1),y=(1-frac)*Math.max(0,H-bh-ph*.78);
+  const frac=clamp(G.left/(SEC()*1000),0,1),y=(1-frac)*Math.max(0,H-bh-ph*.78);
   const drop=$('drop');drop.style.width=B+'px';drop.style.transform=`translateX(${i*(lw+gap)+lw/2-B/2}px)`;
   $('bomb').style.width=B+'px';$('bomb').style.top=y+'px';$('rope').style.height=(y+B*.16)+'px';
   const s=Math.ceil(G.left/1000);$('led').textContent=String(s).padStart(2,'0');
@@ -423,7 +429,7 @@ function loop(t){if(G.phase!=='play')return;const dt=Math.min(t-G.last,200);G.la
   const iv=G.left<=5000?250:G.left<=10000?500:1000,k=iv+'_'+Math.floor(G.left/iv);
   if(k!==G.tk){if(G.tk!==null)S.tick(G.left<=5000);G.tk=k}
   layout();raf=requestAnimationFrame(loop)}
-function correct(){if(G.phase!=='play')return;G.filled.push({pi:curIdx()});S.ok();render();if(G.filled.length>=cfg.need)clear()}
+function correct(){if(G.phase!=='play')return;G.filled.push({pi:curIdx()});S.ok();render();if(G.filled.length>=NEED())clear()}
 function wrong(){if(G.phase!=='play')return;S.ng();const el=$('pod'+curIdx());if(el){el.classList.remove('ng');void el.offsetWidth;el.classList.add('ng')}}
 function undo(){if(!G.filled.length)return;
   if(G.phase==='clear'){G.filled.pop();G.res[G.qi]=undefined;play();return}
@@ -434,7 +440,7 @@ function boom(){const victim=curIdx();G.phase='boom';setTimeout(()=>{const p=$('
   const b=document.createElement('div');b.className='burst';const s=G.B*2.4;b.style.cssText=`width:${s}px;height:${s}px;left:${G.bx-s/2}px;top:${G.by-s/2}px`;b.innerHTML=BURST;lanes.appendChild(b);
   $('drop').style.visibility='hidden';render();
   document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');
-  setTimeout(()=>{if(G.phase==='boom')overlay('boom','ドカーン！',`${G.pl[victim]} で爆発…　${G.filled.length} / ${cfg.need} 正解`,G.qs[G.qi].a,'スペースで次へ')},450)}
+  setTimeout(()=>{if(G.phase==='boom')overlay('boom','ドカーン！',`${G.pl[victim]} で爆発…　${G.filled.length} / ${NEED()} 正解`,G.qs[G.qi].a,'スペースで次へ')},450)}
 function next(){if(G.qi<G.qs.length-1){G.qi++;prep();return}
   const ok=G.res.filter(r=>r&&r.ok).length,tl=G.res.reduce((s,r)=>s+(r&&r.ok?r.left:0),0);SCORES[ti]={ok,tl};const nx=nextUnplayed();
   if(nx>=0){G.phase='teamend';overlay('clear',`${TEAMS[ti]} 終了！`,`${G.qs.length}問中 ${ok}問 クリア`+(ok?`（残り時間 合計${(tl/1000).toFixed(1)}秒）`:''),null,`スペースで次の ${TEAMS[nx]} へ　／　Q でメニュー`)}
