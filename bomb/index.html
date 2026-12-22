@@ -288,6 +288,7 @@ try{if(!localStorage.getItem('fivebomb-terrace')){if(/キーボードにある�
   localStorage.setItem('fivebomb-terrace','1')}}catch(e){}
 try{if(!localStorage.getItem('fivebomb-six2')){const pl=cfg.players.split('\n').map(s=>s.trim()).filter(Boolean);if(pl.length===5){pl.push('6番');cfg.players=pl.join('\n')}if(cfg.need===5)cfg.need=6;localStorage.setItem('fivebomb-six2','1')}}catch(e){}
 try{if(!localStorage.getItem('fivebomb-six')){if(cfg.players.trim()==='1番\n2番\n3番\n4番\n5番'){cfg.players=SAMPLE.players}if(cfg.need===5)cfg.need=6;if(cfg.title==='5ボム・チャレンジ')cfg.title=SAMPLE.title;localStorage.setItem('fivebomb-six','1')}}catch(e){}
+try{localStorage.setItem('fivebomb-cfg',JSON.stringify(cfg))}catch(e){}/* keep upgrades */
 function fill(){$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fTitle').value=cfg.title;$('fSec').value=cfg.sec;$('fNeed').value=cfg.need;$('fPlayers').value=cfg.players;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}
 function read(){const pp=parseInt($('fPer').value,10);cfg={teams:$('fTeams').value,per:clamp(isNaN(pp)?5:pp,1,20),title:$('fTitle').value.trim()||SAMPLE.title,sec:clamp(Math.round(+$('fSec').value)||30,5,300),need:clamp(Math.round(+$('fNeed').value)||5,1,10),players:$('fPlayers').value,qs:$('fQs').value};
   try{localStorage.setItem('fivebomb-cfg',JSON.stringify(cfg))}catch(e){}}
