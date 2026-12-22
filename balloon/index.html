@@ -249,10 +249,10 @@ const SAMPLE={title:'風船サバイバル',limit:20,start:100,teams:'Aチーム
 空気のうち、酸素の割合は約何％？｜21
 日本の国土のうち、森林の割合は約何％？｜67
 今の日本の消費税（食べ物以外）は何％？｜10
-コインを1回投げて、表が出る確率は何％？｜50
+コード決済アプリ（PayPayなど）を使っている10代は約何％？（2025年 民間調査）｜83
 インターネットで動画を見ている10〜17歳は約何％？（2024年 広島県の調査）｜79
 インターネットでゲームをしている10〜17歳は約何％？（2024年 広島県の調査）｜67
-「毎日同じくらいの時刻に寝ていない」と答えた中学3年生は約何％？（2024年 全国調査）｜19
+「映画化されるならアニメ派（実写より）」の大人（20〜69歳）は約何％？（2025年 民間調査）｜62
 家にスマートフォンがある世帯は約何％？（2025年 総務省の調査）｜92
 日本人で、血液型がAB型の人は約何％？｜10
 空気のうち、窒素の割合は約何％？｜78
@@ -262,14 +262,14 @@ const SAMPLE={title:'風船サバイバル',limit:20,start:100,teams:'Aチーム
 人の体（大人）のうち、水分の割合は約何％？｜60
 インターネットで勉強をしている10〜17歳は約何％？（2024年 広島県の調査）｜47
 自分専用のスマホでネットを使っている高校生は約何％？（2025年 広島県の調査）｜87
-「毎日同じくらいの時刻に起きていない」と答えた中学3年生は約何％？（2024年 全国調査）｜7
+運動部に入っている中学生の女子は約何％？（2023年 笹川スポーツ財団の調査）｜50
 SNSを使っている中学生の女子は約何％？（2024年 ドコモの調査）｜96
 運動部に入っている中学生の男子は約何％？（2023年 笹川スポーツ財団の調査）｜64
 「ラーメンとつけ麺ならラーメン派」の大人（20〜69歳）は約何％？（2025年 民間調査）｜83
 「プレゼントはサプライズより、リクエストした物がいい」大人（20〜69歳）は約何％？（2025年 民間調査）｜77
 「本は電子書籍より紙で読む派」の大人（20〜69歳）は約何％？（2025年 民間調査）｜69
 日本人で、血液型がO型の人は約何％？｜30
-「果汁100％」のジュースの果汁は何％？｜100`};
+キャッシュレス決済に「不安がある」10代は約何％？（2025年 民間調査）｜40`};
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem('balloon-cfg')||'null')}catch(e){}
 cfg=Object.assign({},SAMPLE,cfg||{});
 try{if(!localStorage.getItem('balloon-teamC')){if(cfg.teams&&cfg.teams.trim()==='Aチーム\nBチーム')cfg.teams='Aチーム\nBチーム\nCチーム';if(!/ゴールキーパー1人/.test(cfg.qs))cfg.qs=cfg.qs.replace(/\s*$/,'')+'\n1時間のうち、45分は何％？｜75\n100円のうち、5円は何％？｜5\nサッカーの1チーム11人のうち、ゴールキーパー1人は約何％？｜9\n47都道府県のうち、名前に「県」がつくのは約何％？｜91\n47都道府県のうち、九州・沖縄地方の8県は約何％？｜17\n空気のうち、酸素と窒素を合わせると約何％？｜99\nオリンピックの5つの輪のうち、1つの輪は何％？｜20\n1kgのうち、250gは何％？｜25\n1年の12か月のうち、30日までしかない月は約何％？｜33\n太陽系の8つの惑星のうち、輪（環）がある惑星は何％？｜50';localStorage.setItem('balloon-teamC','1')}}catch(e){}
@@ -279,6 +279,7 @@ try{if(!localStorage.getItem('balloon-survey')){if(/1kmのうち、300mは何/.t
 try{if(!localStorage.getItem('balloon-easy')){if(/広島県の調査|1kmのうち、300mは何|1分のうち、12秒/.test(cfg.qs))cfg.qs=SAMPLE.qs;localStorage.setItem('balloon-easy','1')}}catch(e){}
 try{if(!localStorage.getItem('balloon-bc')){if(/じゃんけんで、あいこ|広島県の調査|1kmのうち、300mは何|1分のうち、12秒/.test(cfg.qs))cfg.qs=SAMPLE.qs;localStorage.setItem('balloon-bc','1')}}catch(e){}
 try{if(!localStorage.getItem('balloon-nepu')){if(/食料自給率|じゃんけんで、あいこ|1kmのうち、300mは何|1分のうち、12秒/.test(cfg.qs))cfg.qs=SAMPLE.qs;localStorage.setItem('balloon-nepu','1')}}catch(e){}
+try{if(!localStorage.getItem('balloon-r4')){if(/コインを1回投げて|果汁100％|食料自給率|じゃんけんで、あいこ/.test(cfg.qs))cfg.qs=SAMPLE.qs;localStorage.setItem('balloon-r4','1')}}catch(e){}
 try{localStorage.setItem('balloon-cfg',JSON.stringify(cfg))}catch(e){}/* keep upgrades */
 function fill(){$('fLimit').value=cfg.limit;$('fTitle').value=cfg.title;$('fStart').value=cfg.start;$('fTeams').value=cfg.teams;$('fPer').value=cfg.per;$('fNames').value=cfg.names;$('fQs').value=cfg.qs;$('sTitle').textContent=cfg.title;document.title=cfg.title}
 function read(){const s=parseInt($('fStart').value,10);const pp=parseInt($('fPer').value,10),lm=parseInt($('fLimit').value,10);cfg={limit:clamp(isNaN(lm)?20:lm,0,120),title:$('fTitle').value.trim()||SAMPLE.title,teams:$('fTeams').value,per:clamp(isNaN(pp)?10:pp,1,50),start:clamp(isNaN(s)?100:s,10,200),names:$('fNames').value,qs:$('fQs').value};
