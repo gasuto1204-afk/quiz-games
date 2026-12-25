@@ -733,6 +733,7 @@ header button,header select{border-color:transparent;color:var(--ink);padding:6p
 .side{border-left:3px solid var(--ink);padding:14px;display:flex;flex-direction:column;gap:12px;overflow:auto}
 .clock{display:flex;align-items:center;gap:10px}
 .clock .n{font:400 46px/1 var(--disp);font-variant-numeric:tabular-nums;min-width:138px}.clock .n.hot{color:var(--red)}
+.side>*{flex-shrink:0}
 .tm{border:2px solid var(--t);border-radius:12px;overflow:hidden;background:var(--card)}
 .tm .h{background:var(--t);color:#fff;display:flex;align-items:baseline;padding:6px 12px;gap:8px}
 .tm .h input{background:transparent;border:0;color:#fff;font-weight:900;width:100%;min-width:0;padding:2px 0}
@@ -831,7 +832,7 @@ function svURL(q){const id=/^CI/.test(q.id)?btoa('\x08\x0a\x12'+String.fromCharC
 let blocked=self!==top;
 const NOTE='<div class="note"><b>ここでは景色を表示できません</b><p>プレビュー画面では、Googleの景色がブロックされます。このファイルをダウンロードして、ChromeやEdgeで開いてください。</p></div>';
 addEventListener('securitypolicyviolation',e=>{if(/frame|child|default/.test(e.effectiveDirective||e.violatedDirective)){blocked=true;const f=$('.sv iframe');if(f)f.outerHTML=NOTE}});
-function sv(el,i,x2){el.innerHTML=`${blocked?NOTE:`<iframe title="問題の景色（ドラッグで見回せます）" allow="fullscreen" src="${svURL(Q[i])}"></iframe>`}<div class="plate ${x2?'x2':''}"><b>${qn(i)}</b><span>${x2?'得点2倍！':'ドラッグで<br>まわりを見よう'}</span></div>`}
+function sv(el,i,x2){el.innerHTML=`${blocked?NOTE:`<iframe title="問題の景色（ドラッグで見回せます）" src="${svURL(Q[i])}"></iframe>`}<div class="plate ${x2?'x2':''}"><b>${qn(i)}</b><span>${x2?'得点2倍！':'ドラッグで<br>まわりを見よう'}</span></div>`}
 let AC;function beep(f,t=.12,at=0,vol=.12){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+at;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+t);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+t)}catch(e){}}
 
 // ===== 地図 =====
