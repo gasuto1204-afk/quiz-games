@@ -916,7 +916,7 @@ const ROLES=['探す係','地図係','ピン係'];
 function team(ti){const T=TEAMS[ti],K='team'+ti;let S=load(K)||{sid:'',q:0,a:{},names:''},F=null;
  root.innerHTML=`<div class="app team"><header class="${T.key}"><span class="ttl">${T.name}</span><span class="roles" id="roles"></span><span class="net" id="net">接続中…</span><button id="nm">メンバー</button><select id="q" aria-label="問題を選ぶ">${Q.map((_,i)=>`<option value="${i}">${qn(i)}</option>`).join('')}</select></header>
 <main><div class="sv" id="sv"></div><div class="right"><div class="hints" id="hints"></div><div class="map" id="map"></div><div class="act ${T.key}" id="act"></div></div></main></div>`;
- let mk=null,const A=()=>S.a[S.q]||(S.a[S.q]={h:0}),keep=()=>save(K,S);
+ let mk=null;const A=()=>S.a[S.q]||(S.a[S.q]={h:0}),keep=()=>save(K,S);
  const opened=()=>!!(F&&F.o&&F.q===S.q),locked=()=>A().done||opened();
  const M=makeMap($('#map'),ll=>{if(locked())return;move(ll)});
  function move(ll){const a=A();a.lat=ll.lat;a.lng=ll.lng;keep();put();act()}
