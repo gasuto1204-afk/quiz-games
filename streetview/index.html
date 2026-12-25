@@ -713,6 +713,7 @@ header button,header select{border-color:transparent;color:var(--ink);padding:6p
 .lb i{position:absolute;transform:translate(-50%,-50%);font-style:normal}
 .lb.big{font-size:14px}.lb.city{color:#7a2f12;font-size:13px}
 .pin{position:relative}.pin svg{position:absolute;left:-17px;top:-44px;width:34px;height:44px}
+.pin svg{cursor:inherit}.leaflet-marker-draggable .pin{cursor:grab}
 .pin em{position:absolute;left:0;top:4px;transform:translateX(-50%);font-style:normal;font-weight:900;font-size:13px;white-space:nowrap;background:var(--t,var(--ink));color:#fff;border-radius:6px;padding:1px 7px}
 .pin.red em{transform:translateX(-88%)}.pin.blue em{transform:translateX(-12%)}.pin.star em{top:-68px}
 .pin.drop svg{animation:drop .5s cubic-bezier(.3,1.5,.6,1)}
@@ -725,7 +726,9 @@ header button,header select{border-color:transparent;color:var(--ink);padding:6p
 .hint{background:#fff3c9;border-radius:8px;padding:5px 10px;font-weight:700}
 .act{padding:12px;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;min-height:76px}
 .act p{margin:0;flex:1}
-.act .code{font:900 38px/1 ui-monospace,Consolas,Menlo,monospace;letter-spacing:.06em;color:var(--t);background:var(--tb);border-radius:10px;padding:10px 16px;white-space:nowrap}
+.net{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}.net:before{content:'';width:10px;height:10px;border-radius:50%;background:#c9a13a}.net.on:before{background:#5fdc8a}
+.got{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:17px;min-height:38px}.got.y{color:#19683c}.got button{border:0;background:none;font-size:12px;font-weight:500;color:var(--sub);text-decoration:underline;padding:4px}
+.act .code{font:900 27px/1 ui-monospace,Consolas,Menlo,monospace;letter-spacing:.06em;color:var(--t);background:var(--tb);border-radius:10px;padding:10px 16px;white-space:nowrap}
 .roles{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px}.roles b{font-weight:900}
 /* front */
 .front main{display:grid;grid-template-columns:1fr 350px;min-height:0}
@@ -809,23 +812,38 @@ const TEAMS=[{key:'red',name:'赤チーム',c:'#d63b25'},{key:'blue',name:'青�
 // ===== 共通 =====
 const $=(s,r=document)=>r.querySelector(s),root=$('#root');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const load=k=>{try{return JSON.parse(localStorage.getItem('svq-'+k))}catch(e){return null}};
-const save=(k,v)=>{try{localStorage.setItem('svq-'+k,JSON.stringify(v))}catch(e){}};
+const load=k=>{try{return JSON.parse(localStorage.getItem('svq2-'+k))}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem('svq2-'+k,JSON.stringify(v))}catch(e){}};
 const qn=i=>i?`第${i}問`:'練習';
 function km(a,b){const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2),y=Math.sin((b.lng-a.lng)*r/2);
  return 12742*Math.asin(Math.min(1,Math.sqrt(x*x+Math.cos(a.lat*r)*Math.cos(b.lat*r)*y*y)))}
 const kmT=d=>d<1?'1km以内':d<10?d.toFixed(1)+'km':Math.round(d).toLocaleString()+'km';
 function base(q,d){const s=SC[q.area];return d<=s.full?1000:Math.round(1000*Math.exp(-(d-s.full)/s.s)/10)*10}
 function score(q,a,x2){if(!a)return{d:null,b:0,p:0};const d=km(q,a),b=base(q,d);return{d,b,p:Math.max(0,b-HINT*a.h)*(x2?2:1)}}
-// 回答コード（位置・ヒント数・問題番号・チームのチェック入り）
-const AB='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+// 回答コード（通信できないときの予備。位置の誤差は約20m）
+const AB='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',GR=3000,LN=360*GR;
 const chk=(v,q,t)=>(v%9973+q*2+t)%17;
-function enc(q,t,a){const la=Math.round((a.lat+90)*100),lo=Math.round((a.lng+180)*100)%36000,v=(la*36000+lo)*3+a.h;
- let n=v*17+chk(v,q,t),s='';for(let i=0;i<7;i++){s=AB[n%32]+s;n=Math.floor(n/32)}return s.slice(0,3)+'-'+s.slice(3)}
-function dec(q,t,s){s=s.normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g,'');if(s.length!==7)return null;
+function enc(q,t,a){const la=Math.round((a.lat+90)*GR),lo=Math.round((a.lng+180)*GR)%LN,v=(la*LN+lo)*3+a.h;
+ let n=v*17+chk(v,q,t),s='';for(let i=0;i<9;i++){s=AB[n%32]+s;n=Math.floor(n/32)}return s.replace(/(...)(...)/,'$1-$2-')}
+function dec(q,t,s){s=s.normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g,'');if(s.length!==9)return null;
  let n=0;for(const c of s){const i=AB.indexOf(c);if(i<0)return null;n=n*32+i}
- const v=Math.floor(n/17);if(n%17!==chk(v,q,t))return null;const h=v%3,p=Math.floor(v/3),la=Math.floor(p/36000)/100-90,lo=(p%36000)/100-180;
+ const v=Math.floor(n/17);if(n%17!==chk(v,q,t))return null;const h=v%3,p=Math.floor(v/3),la=Math.floor(p/LN)/GR-90,lo=(p%LN)/GR-180;
  return la<=90?{lat:la,lng:lo,h}:null}
+// 画面どうしの通信（無料の中継サービス ntfy.sh）。送るのは問題番号・ピンの位置・ヒント数だけ。名前は送らない
+const NTFY='https://ntfy.sh/gjt-tanken-q7m4x9ke2w';
+const net={es:null,seen:new Set(),ok:false,gen:0,
+ stop(){this.gen++;if(this.es)this.es.close();this.es=null;this.ok=false},
+ async send(o){try{const r=await fetch(NTFY,{method:'POST',body:JSON.stringify(o)});return r.ok}catch(e){return false}},
+ // past(過去の通知の配列) を1回呼んだあと、新しい通知ごとに on(1件) を呼ぶ
+ async start(past,on,stat){this.stop();const g=this.gen,P=e=>{if(!e||e.event!=='message'||this.seen.has(e.id))return null;this.seen.add(e.id);last=e.id;try{const o=JSON.parse(e.message);return o&&typeof o==='object'?o:null}catch(_){return null}};
+  let last='';this.seen.clear();
+  try{const r=await fetch(NTFY+'/json?poll=1&since=3h');if(g!==this.gen)return;if(r.ok){const l=(await r.text()).split('\n').filter(Boolean).map(x=>{try{return P(JSON.parse(x))}catch(_){return null}}).filter(Boolean);if(g!==this.gen)return;past(l)}else past([])}catch(e){if(g!==this.gen)return;past([])}
+  const open=()=>{if(g!==this.gen)return;const es=this.es=new EventSource(NTFY+'/sse?since='+(last||'5m'));
+   es.onopen=()=>{this.ok=true;stat(true)};es.onmessage=e=>{let o=null;try{o=P(JSON.parse(e.data))}catch(_){}if(o)on(o)};
+   es.onerror=()=>{this.ok=false;stat(false);if(es.readyState===2)setTimeout(open,8000)}};open()}};
+const num=(x,a,b)=>typeof x==='number'&&x>=a&&x<=b;
+const okQ=q=>Number.isInteger(q)&&q>=0&&q<Q.length;
+const NET=ok=>{const e=$('#net');if(e){e.className='net '+(ok?'on':'');e.textContent=ok?'つながっています':'接続中…'}};
 function svURL(q){const id=/^CI/.test(q.id)?btoa('\x08\x0a\x12'+String.fromCharCode(q.id.length)+q.id).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_'):q.id;
  return `https://www.google.com/maps/embed?pb=!4v1700000000000!6m8!1m7!1s${id}!2m2!1d${q.lat}!2d${q.lng}!3f${q.h}!4f${q.v}!5f0.78`}
 // アプリ内プレビューなど、景色の埋め込みが禁止された場所で開いたときの案内
@@ -869,85 +887,101 @@ function makeMap(el,pick){
  if(pick)m.on('click',e=>pick(e.latlng.wrap()));
  new ResizeObserver(()=>m.invalidateSize()).observe(el);
  return{m,home}}
-function pin(ll,cls,color,text,star){const g=star?'<path d="M17 7l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L17 21.3l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z" fill="#16302f"/>':'<circle cx="17" cy="16" r="6" fill="#fff"/>';
- return L.marker(ll,{interactive:false,keyboard:false,zIndexOffset:star?6000:5000,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="pin drop ${cls}"><svg viewBox="0 0 34 44"><path d="M17 43C17 43 32 26 32 16A15 15 0 1 0 2 16C2 26 17 43 17 43Z" fill="${color}" stroke="#16302f" stroke-width="2"/>${g}</svg>${text?`<em>${esc(text)}</em>`:''}</div>`})})}
+function pin(ll,cls,color,text,star,drag){const g=star?'<path d="M17 7l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L17 21.3l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z" fill="#16302f"/>':'<circle cx="17" cy="16" r="6" fill="#fff"/>';
+ return L.marker(ll,{interactive:!!drag,draggable:!!drag,keyboard:false,zIndexOffset:star?6000:5000,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="pin drop ${cls}"><svg viewBox="0 0 34 44"><path d="M17 43C17 43 32 26 32 16A15 15 0 1 0 2 16C2 26 17 43 17 43Z" fill="${color}" stroke="#16302f" stroke-width="2"/>${g}</svg>${text?`<em>${esc(text)}</em>`:''}</div>`})})}
 
 // ===== 入口 =====
 function home(){root.innerHTML=`<div id="home"><h1>ここはどこ？<br>ストリートビュー探検隊</h1><p class="lead">景色の手がかりから、カメラが立っている場所を当てるチーム戦クイズ。</p>
 <div class="doors"><button class="f" data-go="front"><b>前のスクリーン<br>（先生用）</b><span>出題、タイマー、答え合わせ、得点</span></button>
 <button class="r" data-go="red"><b>赤チームのPC</b><span>相談してピンを立てる</span></button><button class="b" data-go="blue"><b>青チームのPC</b><span>相談してピンを立てる</span></button></div>
-<h2>進めかた</h2><ol><li>前のスクリーンで問題を選び、タイマーをスタート。</li><li>各チームはPCで同じ番号の問題を開き、地図にピンを立てて「決定」。</li><li>出てきた回答コードを、前のスクリーンに入力。</li><li>「答え合わせ」で、2チームのピンと正解が地図に出ます。</li></ol>
+<h2>進めかた</h2><ol><li>前のスクリーンで問題を選び、タイマーをスタート。</li><li>チームのPCも自動で同じ問題になります。地図にピンを立てて「決定」。</li><li>前のスクリーンに「回答が届きました」と出ます。</li><li>「答え合わせ」で、2チームのピンと正解が地図に出ます。</li></ol>
 <h2>得点</h2><p style="margin:0">正解に近いほど高得点（最大1000点）。ヒントを1つ見るごとに200点引き。最後の問題は2倍。</p>
-<p class="fine">景色の表示にはインターネット接続が必要です。画像はGoogleストリートビューの埋め込み機能で表示しています。地図データ：Natural Earth、国土地理院「地球地図日本」（jpn-atlas, © 2018 Dan Henri, BSD-3-Clause）を加工。拡大時の地図：© OpenStreetMap contributors または国土地理院タイル。地図表示：Leaflet。</p></div>`;
+<p class="fine">インターネット接続が必要です。ピンの位置は中継サービス ntfy.sh を通して送ります（名前は送りません）。画像はGoogleストリートビューの埋め込み機能で表示しています。地図データ：Natural Earth、国土地理院「地球地図日本」（jpn-atlas, © 2018 Dan Henri, BSD-3-Clause）を加工。拡大時の地図：© OpenStreetMap contributors または国土地理院タイル。地図表示：Leaflet。</p></div>`;
  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash=b.dataset.go)}
 
 // ===== チーム用 =====
 const ROLES=['探す係','地図係','ピン係'];
-function team(ti){const T=TEAMS[ti],K='team'+ti;let S=load(K)||{q:0,a:{},names:''};
- root.innerHTML=`<div class="app team"><header class="${T.key}"><span class="ttl">${T.name}</span><span class="roles" id="roles"></span><button id="nm">メンバー</button><select id="q" aria-label="問題を選ぶ">${Q.map((_,i)=>`<option value="${i}">${qn(i)}</option>`).join('')}</select></header>
+function team(ti){const T=TEAMS[ti],K='team'+ti;let S=load(K)||{sid:'',q:0,a:{},names:''},F=null;
+ root.innerHTML=`<div class="app team"><header class="${T.key}"><span class="ttl">${T.name}</span><span class="roles" id="roles"></span><span class="net" id="net">接続中…</span><button id="nm">メンバー</button><select id="q" aria-label="問題を選ぶ">${Q.map((_,i)=>`<option value="${i}">${qn(i)}</option>`).join('')}</select></header>
 <main><div class="sv" id="sv"></div><div class="right"><div class="hints" id="hints"></div><div class="map" id="map"></div><div class="act ${T.key}" id="act"></div></div></main></div>`;
- let mk=null;const A=()=>S.a[S.q]||(S.a[S.q]={h:0});
- const M=makeMap($('#map'),ll=>{const a=A();if(a.done)return;a.lat=ll.lat;a.lng=ll.lng;save(K,S);put();act()});
- function put(){if(mk)mk.remove();mk=null;const a=A();if(a.lat!=null)mk=pin([a.lat,a.lng],T.key,T.c).addTo(M.m)}
- function hints(){const q=Q[S.q],a=A();$('#hints').innerHTML=(a.h>0?`<span class="hint">${q.h1}</span>`:'')+(a.h>1?`<span class="hint">${q.h2}</span>`:'')+
-  (a.h<2?`<button id="hb" ${a.done?'disabled':''}>ヒント${a.h+1}：${a.h?'場所の種類':'国・地方'}（−200点）</button>`:'');
-  const b=$('#hb');if(b)b.onclick=()=>{a.h++;save(K,S);hints()}}
+ let mk=null,showCode=false;const A=()=>S.a[S.q]||(S.a[S.q]={h:0}),keep=()=>save(K,S);
+ const opened=()=>!!(F&&F.o&&F.q===S.q),locked=()=>A().done||opened();
+ const M=makeMap($('#map'),ll=>{if(locked())return;move(ll)});
+ function move(ll){const a=A();a.lat=ll.lat;a.lng=ll.lng;keep();put();act()}
+ function put(){if(mk)mk.remove();mk=null;const a=A();if(a.lat==null)return;mk=pin([a.lat,a.lng],T.key,T.c,'',false,!locked()).addTo(M.m);if(!locked())mk.on('dragend',()=>move(mk.getLatLng().wrap()))}
+ async function push(q){const a=S.a[q];if(!a)return;const s=S.sid;a.sent=0;const ok=await net.send({k:'t',s,t:ti,q,a:a.done?[+a.lat.toFixed(6),+a.lng.toFixed(6),a.h]:0});if(S.a[q]!==a||s!==S.sid)return;a.sent=ok?1:-1;keep();if(q===S.q)act()}
+ function hints(){const q=Q[S.q],a=A(),k=locked();$('#hints').innerHTML=(a.h>0?`<span class="hint">${q.h1}</span>`:'')+(a.h>1?`<span class="hint">${q.h2}</span>`:'')+
+  (a.h<2?`<button id="hb" ${k?'disabled':''}>ヒント${a.h+1}：${a.h?'場所の種類':'国・地方'}（−200点）</button>`:'');
+  const b=$('#hb');if(b)b.onclick=()=>{a.h++;keep();hints()}}
  let edit=false;
  function act(){const a=A(),el=$('#act');
-  if(a.done){el.innerHTML=`<span class="code">${enc(S.q,ti,a)}</span><p>このコードを先生に伝えよう</p><button id="re">直す</button>`;$('#re').onclick=()=>{a.done=false;save(K,S);act();hints()}}
-  else{el.innerHTML=a.lat==null?'<p>地図をクリックしてピンを立てよう。拡大すると、町や建物の名前も出ます。</p>':'<p>ここでいい？ クリックし直すとピンが動きます。</p><button class="main" id="ok">決定</button>';
-   const b=$('#ok');if(b)b.onclick=()=>{a.done=true;save(K,S);beep(660);beep(880,.2,.1);act();hints()}}}
+  if(opened()){el.innerHTML='<p><b>答え合わせ中！ 前のスクリーンを見よう</b></p>';return}
+  if(a.done){const bad=a.sent===-1;el.innerHTML=(bad||showCode?`<span class="code">${enc(S.q,ti,a)}</span>`:'')+`<p>${bad?'送れませんでした。このコードを先生に伝えるか、もう一度送ってください。':!a.sent?'送っています…':S.sid?'<b>送りました！</b> 答え合わせを待とう。':'先生の画面が開くと、自動で送ります。'}</p>`+(bad?'<button class="main" id="ag">もう一度送る</button>':'')+'<button id="re">直す</button>';
+   $('#re').onclick=()=>{a.done=false;showCode=false;keep();put();act();hints();push(S.q)};const g=$('#ag');if(g)g.onclick=()=>{push(S.q);act()}}
+  else{el.innerHTML=a.lat==null?'<p>地図をクリックしてピンを立てよう。拡大すると、町や建物の名前も出ます。</p>':'<p>ここでいい？ ピンはドラッグでも動かせます。</p><button class="main" id="ok">決定</button>';
+   const b=$('#ok');if(b)b.onclick=()=>{a.done=true;keep();beep(660);beep(880,.2,.1);push(S.q);put();act();hints()}}}
  function roles(){const el=$('#roles');if(edit){el.innerHTML='<input id="ni" aria-label="メンバーの名前" placeholder="名前を「、」で区切って入力" style="border:0;border-radius:8px;padding:5px 10px;width:280px;color:#16302f">';const n=$('#ni');n.value=S.names;n.focus();n.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#nm').click()};return}
   const l=S.names.split(/[、,\s]+/).filter(Boolean);el.innerHTML=l.length?ROLES.map((r,i)=>i<l.length?`<span>${r} <b>${esc(l[(S.q+i)%l.length])}</b></span>`:'').join(''):''}
- $('#nm').onclick=e=>{if(edit)S.names=$('#ni').value;edit=!edit;e.target.textContent=edit?'OK':'メンバー';save(K,S);roles()};
- function show(){$('#q').value=S.q;sv($('#sv'),S.q);M.home();put();hints();act();if(!edit)roles()}
- $('#q').onchange=e=>{S.q=+e.target.value;save(K,S);show()};show()}
+ $('#nm').onclick=e=>{if(edit)S.names=$('#ni').value;edit=!edit;e.target.textContent=edit?'OK':'メンバー';keep();roles()};
+ function show(){$('#q').value=S.q;showCode=false;sv($('#sv'),S.q,F&&F.q===S.q&&F.x);M.home();put();hints();act();if(!edit)roles()}
+ $('#q').onchange=e=>{S.q=+e.target.value;keep();show()};show();
+ // 先生の画面に合わせて、問題を自動で切りかえる
+ const okF=o=>o.k==='f'&&typeof o.s==='string'&&/^\w{4,20}$/.test(o.s)&&okQ(o.q);
+ function follow(o){const nq=o.q!==S.q,ns=o.s!==S.sid,px=F&&F.x;if(ns){if(S.sid)S.a={};S.sid=o.s}F=o;S.q=o.q;keep();
+  if(nq||ns||px!==o.x&&!o.o)show();else{put();hints();act()}
+  if(ns)Object.keys(S.a).forEach(q=>{if(S.a[q].done)push(+q)})}
+ net.start(l=>{const f=l.filter(okF).pop();if(f)follow(f)},o=>{if(okF(o))follow(o)},NET)}
 
 // ===== 先生用 =====
 let tick=null;
-function front(){let S=load('front')||{q:0,sec:120,names:TEAMS.map(t=>t.name),code:{},x2:10,open:{}};
+function front(){let S=load('front')||{sid:Math.random().toString(36).slice(2,10)+'x',q:0,sec:120,names:TEAMS.map(t=>t.name),a:{},x2:10,open:{}};
  const put=()=>save('front',S);let left=S.sec,M=null,view='sv';
- const ans=(q,t)=>dec(q,t,(S.code[q]||[])[t]||'');
+ const ans=(q,t)=>(S.a[q]||[])[t]||null,setA=(q,t,v)=>{(S.a[q]||(S.a[q]=[]))[t]=v;put()};put();
+ let tm=0,lastP='';const typing=[false,false];
+ function pub(){clearTimeout(tm);tm=setTimeout(async()=>{const o={k:'f',s:S.sid,q:S.q,o:S.open[S.q]?1:0,x:S.x2===S.q?1:0},j=JSON.stringify(o);if(j===lastP)return;lastP=j;if(!await net.send(o))lastP=''},350)}
  const total=t=>Object.keys(S.open).reduce((s,q)=>+q&&S.open[q]?s+score(Q[q],ans(+q,t),S.x2==q).p:s,0);
- root.innerHTML=`<div class="app front"><header><span class="ttl">ストリートビュー探検隊</span><select id="sec" aria-label="制限時間">${[[60,'1分'],[90,'1分30秒'],[120,'2分'],[150,'2分30秒'],[180,'3分']].map(x=>`<option value="${x[0]}">制限時間 ${x[1]}</option>`).join('')}</select><select id="q" aria-label="問題を選ぶ">${Q.map((_,i)=>`<option value="${i}">${qn(i)}</option>`).join('')}</select><button id="end">結果発表</button></header><main><div class="stage"><div class="sv" id="sv"></div><div class="map" id="map" hidden></div></div><aside class="side" id="side"></aside></main></div>`;
+ root.innerHTML=`<div class="app front"><header><span class="ttl">ストリートビュー探検隊</span><span class="net" id="net">接続中…</span><select id="sec" aria-label="制限時間">${[[60,'1分'],[90,'1分30秒'],[120,'2分'],[150,'2分30秒'],[180,'3分']].map(x=>`<option value="${x[0]}">制限時間 ${x[1]}</option>`).join('')}</select><select id="q" aria-label="問題を選ぶ">${Q.map((_,i)=>`<option value="${i}">${qn(i)}</option>`).join('')}</select><button id="end">結果発表</button></header><main><div class="stage"><div class="sv" id="sv"></div><div class="map" id="map" hidden></div></div><aside class="side" id="side"></aside></main></div>`;
  $('#sec').value=S.sec;$('#sec').onchange=e=>{S.sec=+e.target.value;put();stop();left=S.sec;clock()};
  $('#q').onchange=e=>go(+e.target.value);$('#end').onclick=()=>location.hash='result';
  const stop=()=>{clearInterval(tick);tick=null};
  function clock(){const n=$('#n');if(!n)return;n.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');n.classList.toggle('hot',left<=10);$('#go').textContent=tick?'止める':left<S.sec&&left>0?'再開':'スタート'}
  function run(){if(tick)stop();else{if(!left)left=S.sec;const end=Date.now()+left*1000;beep(520);tick=setInterval(()=>{const l=Math.max(0,Math.ceil((end-Date.now())/1000));if(l===left)return;left=l;if(left<=5&&left)beep(700,.08);if(!left){stop();[0,.2,.4].forEach(t=>beep(440,.18,t,.18))}clock()},100)}clock()}
- function go(i){stop();S.q=i;left=S.sec;put();$('#q').value=i;view=S.open[i]?'map':'sv';sv($('#sv'),i,S.x2===i);side();stage()}
+ function go(i){stop();S.q=i;left=S.sec;put();$('#q').value=i;view=S.open[i]?'map':'sv';sv($('#sv'),i,S.x2===i);typing[0]=typing[1]=false;side();stage();pub()}
  function stage(){const o=S.open[S.q];$('#map').hidden=view!=='map';$('#sv').hidden=view==='map';const pl=$('#sv .plate');if(pl)pl.hidden=!!o;if(view==='map')reveal()}
  let lay=null;
  function reveal(){if(!M)M=makeMap($('#map'));M.m.invalidateSize();if(lay)lay.remove();lay=L.layerGroup().addTo(M.m);const q=Q[S.q],pts=[[q.lat,q.lng]];
   TEAMS.forEach((t,i)=>{const a=ans(S.q,i);if(!a)return;pts.push([a.lat,a.lng]);L.polyline([[q.lat,q.lng],[a.lat,a.lng]],{color:t.c,weight:4,dashArray:'8 8',interactive:false,pane:'lines',renderer:L.svg({pane:'lines'})}).addTo(lay);pin([a.lat,a.lng],t.key,t.c,S.names[i]).addTo(lay)});
   pin([q.lat,q.lng],'star','#ffc82c','正解',true).addTo(lay);
-  M.m.fitBounds(L.latLngBounds(pts),{padding:[90,90],maxZoom:q.area==='k'?11:q.area==='j'?8:5,animate:false})}
+  M.m.fitBounds(L.latLngBounds(pts),{padding:[90,90],maxZoom:q.area==='k'?14:q.area==='j'?11:8,animate:false})}
  function side(){const i=S.q,q=Q[i],o=S.open[i],x2=S.x2===i;
   const cards=TEAMS.map((t,k)=>{const a=ans(i,k),r=score(q,a,x2);return `<section class="tm ${t.key}"><div class="h"><input data-n="${k}" aria-label="チーム名" value="${esc(S.names[k])}"><b>${total(k).toLocaleString()}</b></div><div class="c">${o?`<div class="res"><span>${a?`正解まで <b>${kmT(r.d)}</b>`:'回答なし'}</span><span class="p">+${r.p}</span></div>${a?`<div class="calc">距離 ${r.b}点${a.h?`　ヒント −${a.h*HINT}点`:''}${x2?'　×2':''}</div>`:''}`:
-   `<label>回答コード<input data-c="${k}" maxlength="12" autocomplete="off" spellcheck="false" placeholder="ABC-DEFG" value="${esc((S.code[i]||[])[k]||'')}"></label><p class="msg" id="m${k}"></p>`}</div></section>`}).join('');
+   `<div class="got ${a?'y':''}"><span>${a?`回答が届きました${a.h?`（ヒント${a.h}つ）`:''}`:'相談中…'}</span>${a||typing[k]?'':`<button data-k="${k}">コードで入力</button>`}</div>${typing[k]&&!a?`<label>回答コード<input data-c="${k}" maxlength="16" autocomplete="off" spellcheck="false" placeholder="ABC-DEF-GHJ"></label><p class="msg" id="m${k}"></p>`:''}`}</div></section>`}).join('');
   $('#side').innerHTML=(o?`<div class="ans"><h2>${q.n}</h2><p class="cl"><b>手がかり</b>　${q.cl}</p><p>${q.t}</p>${i?'':'<p><b>練習なので得点には入りません。</b></p>'}</div>`:`<div class="clock"><span class="n" id="n"></span><button class="main" id="go"></button></div>`)+cards+
    `<div class="grow"></div>`+(o?`<div class="row"><button id="vw"></button><button id="un">取り消す</button></div>${i<Q.length-1?`<button class="main wide" id="nx">${qn(i+1)}へ</button>`:'<button class="main wide" id="nx">結果発表へ</button>'}`:`${i?`<button class="x2btn" id="x2" aria-pressed="${x2}">${x2?'この問題は得点2倍':'この問題を得点2倍にする'}</button>`:''}<button class="main wide" id="op">答え合わせ</button>`);
   $('#side').querySelectorAll('[data-n]').forEach(e=>e.oninput=()=>{S.names[+e.dataset.n]=e.value;put()});
-  $('#side').querySelectorAll('[data-c]').forEach(e=>{const k=+e.dataset.c,ck=()=>{const m=$('#m'+k),raw=e.value.normalize('NFKC').replace(/[^0-9A-Za-z]/g,'');m.className='msg';m.textContent='';if(raw.length<7)return;const a=dec(i,k,e.value);m.className='msg '+(a?'ok':'ng');m.textContent=a?`受け付けました${a.h?`（ヒント${a.h}つ）`:''}`:`コードが合いません。問題番号・チーム・文字を確認`};
-   e.oninput=()=>{(S.code[i]||(S.code[i]=[]))[k]=e.value;put();ck()};ck()});
+  $('#side').querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{typing[+e.dataset.k]=true;side();$(`[data-c="${e.dataset.k}"]`).focus()});
+  $('#side').querySelectorAll('[data-c]').forEach(e=>{const k=+e.dataset.c;e.oninput=()=>{const m=$('#m'+k),n=e.value.normalize('NFKC').replace(/[^0-9A-Za-z]/g,'').length;m.textContent='';if(n<9)return;const a=dec(i,k,e.value);if(a){setA(i,k,a);typing[k]=false;side()}else{m.className='msg ng';m.textContent='コードが合いません。問題番号・チーム・文字を確認'}}});
   if(o){const vw=$('#vw'),lb=()=>vw.textContent=view==='map'?'景色を見る':'地図を見る';lb();vw.onclick=()=>{view=view==='map'?'sv':'map';lb();stage()};
-   $('#un').onclick=()=>{S.open[i]=false;put();view='sv';side();stage()};$('#nx').onclick=()=>i<Q.length-1?go(i+1):location.hash='result'}
-  else{$('#go').onclick=run;clock();if(i)$('#x2').onclick=()=>{S.x2=x2?0:i;put();side();const p=$('#sv .plate');p.classList.toggle('x2',S.x2===i);$('span',p).innerHTML=S.x2===i?'得点2倍！':'ドラッグで<br>まわりを見よう'};
-   $('#op').onclick=()=>{stop();S.open[i]=true;put();[523,659,784,1047].forEach((f,k)=>beep(f,.25,k*.12));view='map';side();stage()}}}
- go(S.q)}
+   $('#un').onclick=()=>{S.open[i]=false;put();view='sv';side();stage();pub()};$('#nx').onclick=()=>i<Q.length-1?go(i+1):location.hash='result'}
+  else{$('#go').onclick=run;clock();if(i)$('#x2').onclick=()=>{S.x2=x2?0:i;put();side();pub();const p=$('#sv .plate');p.classList.toggle('x2',S.x2===i);$('span',p).innerHTML=S.x2===i?'得点2倍！':'ドラッグで<br>まわりを見よう'};
+   $('#op').onclick=()=>{stop();S.open[i]=true;put();[523,659,784,1047].forEach((f,k)=>beep(f,.25,k*.12));view='map';side();stage();pub()}}}
+ go(S.q);
+ const okT=o=>o.k==='t'&&o.s===S.sid&&(o.t===0||o.t===1)&&okQ(o.q)&&!S.open[o.q]&&(o.a===0||Array.isArray(o.a)&&num(o.a[0],-90,90)&&num(o.a[1],-180,180)&&(o.a[2]===0||o.a[2]===1||o.a[2]===2));
+ const take=(o,live)=>{if(!okT(o))return;const v=o.a?{lat:o.a[0],lng:o.a[1],h:o.a[2]}:null,nw=v&&!ans(o.q,o.t);setA(o.q,o.t,v);if(live&&o.q===S.q){if(nw)beep(o.t?740:620,.25);if(!$('#side').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')side();else document.activeElement.addEventListener('blur',()=>setTimeout(side),{once:true})}};
+ net.start(l=>{l.forEach(o=>take(o));side();lastP='';pub()},o=>take(o,true),NET)}
 
 // ===== 結果とまとめ =====
 function result(){const S=load('front');if(!S){location.hash='front';return}
- const qs=Q.map((_,i)=>i).filter(i=>i&&S.open[i]),r=qs.map(i=>TEAMS.map((_,t)=>score(Q[i],dec(i,t,(S.code[i]||[])[t]||''),S.x2===i).p)),tot=[0,1].map(t=>r.reduce((s,x)=>s+x[t],0));
+ const qs=Q.map((_,i)=>i).filter(i=>i&&S.open[i]),r=qs.map(i=>TEAMS.map((_,t)=>score(Q[i],(S.a[i]||[])[t]||null,S.x2===i).p)),tot=[0,1].map(t=>r.reduce((s,x)=>s+x[t],0));
  const w=tot[0]===tot[1]?'引き分け！':esc(S.names[tot[0]>tot[1]?0:1])+'の勝ち！';
  root.innerHTML=`<div id="fin"><h1>${qs.length?w:'まだ答え合わせをした問題がありません'}</h1><div class="pod">${TEAMS.map((t,i)=>`<div class="${t.key}"><span>${esc(S.names[i])}</span><b>${tot[i].toLocaleString()}</b></div>`).join('')}</div>
 ${qs.length?`<table class="tbl"><thead><tr><th>問題</th><th>${esc(S.names[0])}</th><th>${esc(S.names[1])}</th></tr></thead><tbody>${qs.map((i,k)=>`<tr><td>${qn(i)}　${Q[i].n}${S.x2===i?'（2倍）':''}</td><td>${r[k][0]}</td><td>${r[k][1]}</td></tr>`).join('')}</tbody></table>`:''}
 <div id="safe"><h2>写真の背景だけで、場所は当てられる</h2><p style="margin:0">今日みんながやったことは、SNSの写真でもできてしまいます。投稿する前に3つチェック。</p><ol><li><b>背景に、場所がわかるものはない？</b><span>看板、駅名、制服、家のまわりの景色</span></li><li><b>位置情報はオフになっている？</b><span>写真に撮影場所の記録が残ることがあります</span></li><li><b>「今ここ」を投稿しようとしていない？</b><span>家や学校の近くは出さない。おでかけの写真は帰ってから</span></li></ol></div>
 <p style="display:flex;gap:10px;margin-top:22px"><button id="bk">問題に戻る</button><button id="rs">得点をリセット</button></p></div>`;
  $('#bk').onclick=()=>location.hash='front';let sure=false;
- $('#rs').onclick=e=>{if(!sure){sure=true;e.target.textContent='もう一度押すと消えます';return}try{['front','team0','team1'].forEach(k=>localStorage.removeItem('svq-'+k))}catch(_){}location.hash='front'}}
+ $('#rs').onclick=e=>{if(!sure){sure=true;e.target.textContent='もう一度押すと消えます';return}try{['front','team0','team1'].forEach(k=>localStorage.removeItem('svq2-'+k))}catch(_){}location.hash='front'}}
 
-function route(){clearInterval(tick);tick=null;const h=location.hash.slice(1);({front,result,red:()=>team(0),blue:()=>team(1)}[h]||home)();scrollTo(0,0)}
+function route(){clearInterval(tick);tick=null;net.stop();const h=location.hash.slice(1);({front,result,red:()=>team(0),blue:()=>team(1)}[h]||home)();scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 </script>
 </body>
