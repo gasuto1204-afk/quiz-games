@@ -829,18 +829,30 @@ function dec(q,t,s){s=s.normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g,'')
  let n=0;for(const c of s){const i=AB.indexOf(c);if(i<0)return null;n=n*32+i}
  const v=Math.floor(n/17);if(n%17!==chk(v,q,t))return null;const h=v%3,p=Math.floor(v/3),la=Math.floor(p/LN)/GR-90,lo=(p%LN)/GR-180;
  return la<=90?{lat:la,lng:lo,h}:null}
-// 画面どうしの通信（無料の中継サービス ntfy.sh）。送るのは問題番号・ピンの位置・ヒント数だけ。名前は送らない
-const NTFY='https://ntfy.sh/gjt-tanken-q7m4x9ke2w';
-const net={es:null,seen:new Set(),ok:false,gen:0,
- stop(){this.gen++;if(this.es)this.es.close();this.es=null;this.ok=false},
- async send(o){try{const r=await fetch(NTFY,{method:'POST',body:JSON.stringify(o)});return r.ok}catch(e){return false}},
- // past(過去の通知の配列) を1回呼んだあと、新しい通知ごとに on(1件) を呼ぶ
- async start(past,on,stat){this.stop();const g=this.gen,P=e=>{if(!e||e.event!=='message'||this.seen.has(e.id))return null;this.seen.add(e.id);last=e.id;try{const o=JSON.parse(e.message);return o&&typeof o==='object'?o:null}catch(_){return null}};
-  let last='';this.seen.clear();
-  try{const r=await fetch(NTFY+'/json?poll=1&since=3h');if(g!==this.gen)return;if(r.ok){const l=(await r.text()).split('\n').filter(Boolean).map(x=>{try{return P(JSON.parse(x))}catch(_){return null}}).filter(Boolean);if(g!==this.gen)return;past(l)}else past([])}catch(e){if(g!==this.gen)return;past([])}
-  const open=()=>{if(g!==this.gen)return;const es=this.es=new EventSource(NTFY+'/sse?since='+(last||'5m'));
-   es.onopen=()=>{this.ok=true;stat(true)};es.onmessage=e=>{let o=null;try{o=P(JSON.parse(e.data))}catch(_){}if(o)on(o)};
-   es.onerror=()=>{this.ok=false;stat(false);if(es.readyState===2)setTimeout(open,8000)}};open()}};
+// 画面どうしの通信。公開の無料中継サーバー2つ（MQTT）を同時に使い、片方が止まっても動く。
+// 送るのは問題番号・ピンの位置・ヒント数だけ。名前は送らない
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],TOPIC='gjt-tanken-q7m4x9ke2w/';
+const net={ws:[],up:new Set(),hold:{},gen:0,
+ stop(){this.gen++;this.ws.forEach(w=>{try{w&&w.close()}catch(e){}});this.ws=[];this.up.clear();this.hold={}},
+ pkt(type,body){const l=[];let n=body.length;do{let b=n%128;n=Math.floor(n/128);if(n)b|=128;l.push(b)}while(n);return new Uint8Array([type,...l,...body])},
+ str(t){const b=[...new TextEncoder().encode(t)];return[b.length>>8,b.length&255,...b]},
+ wire(t,p){return this.pkt(0x31,[...this.str(TOPIC+t),...new TextEncoder().encode(p)])},
+ pub(t,o){const p=this.hold[t]=JSON.stringify(o);this.up.forEach(w=>{try{w.send(this.wire(t,p))}catch(e){}});return this.up.size>0},
+ start(subs,on,stat){this.stop();const g=this.gen;
+  BROKERS.forEach((url,i)=>{const go=()=>{if(g!==this.gen)return;let w,buf=[],ping;
+   const again=()=>{clearInterval(ping);if(g!==this.gen)return;this.up.delete(w);stat(this.up.size>0);setTimeout(go,4000)};
+   try{w=this.ws[i]=new WebSocket(url,'mqtt')}catch(e){return again()}
+   w.binaryType='arraybuffer';w.onclose=again;
+   w.onopen=()=>w.send(this.pkt(0x10,[0,4,77,81,84,84,4,2,0,60,...this.str('gjt'+Math.random().toString(36).slice(2,14))]));
+   w.onmessage=e=>{if(g!==this.gen)return;buf.push(...new Uint8Array(e.data));
+    for(;;){let n=0,k=1,m=1;for(;;){if(k>=buf.length)return;n+=(buf[k]&127)*m;m*=128;if(!(buf[k++]&128))break;if(k>4){w.close();return}}
+     if(buf.length<k+n)return;const h=buf[0],d=buf.slice(k,k+n);buf=buf.slice(k+n);
+     if(h>>4===2){if(d[1]){w.close();return}
+      w.send(this.pkt(0x82,[0,1,...subs.flatMap(t=>[...this.str(TOPIC+t),0])]));this.up.add(w);stat(true);
+      Object.entries(this.hold).forEach(([t,p])=>w.send(this.wire(t,p)));ping=setInterval(()=>{try{w.send(new Uint8Array([0xC0,0]))}catch(e){}},30000)}
+     else if(h>>4===3){const l=d[0]*256+d[1],t=new TextDecoder().decode(new Uint8Array(d.slice(2,2+l))).slice(TOPIC.length);
+      try{const o=JSON.parse(new TextDecoder().decode(new Uint8Array(d.slice(2+l))));if(o&&typeof o==='object'&&Number.isFinite(o.v))on(t,o,!!(h&1))}catch(_){}}}}};go()})}};
+const FRESH=3*3600e3;let lastV=0;const ver=()=>lastV=Math.max(Date.now(),lastV+1);
 const num=(x,a,b)=>typeof x==='number'&&x>=a&&x<=b;
 const okQ=q=>Number.isInteger(q)&&q>=0&&q<Q.length;
 const NET=ok=>{const e=$('#net');if(e){e.className='net '+(ok?'on':'');e.textContent=ok?'つながっています':'接続中…'}};
@@ -896,7 +908,7 @@ function home(){root.innerHTML=`<div id="home"><h1>ここはどこ？<br>スト�
 <button class="r" data-go="red"><b>赤チームのPC</b><span>相談してピンを立てる</span></button><button class="b" data-go="blue"><b>青チームのPC</b><span>相談してピンを立てる</span></button></div>
 <h2>進めかた</h2><ol><li>前のスクリーンで問題を選び、タイマーをスタート。</li><li>チームのPCも自動で同じ問題になります。地図にピンを立てて「決定」。</li><li>前のスクリーンに「回答が届きました」と出ます。</li><li>「答え合わせ」で、2チームのピンと正解が地図に出ます。</li></ol>
 <h2>得点</h2><p style="margin:0">正解に近いほど高得点（最大1000点）。ヒントを1つ見るごとに200点引き。最後の問題は2倍。</p>
-<p class="fine">インターネット接続が必要です。ピンの位置は中継サービス ntfy.sh を通して送ります（名前は送りません）。画像はGoogleストリートビューの埋め込み機能で表示しています。地図データ：Natural Earth、国土地理院「地球地図日本」（jpn-atlas, © 2018 Dan Henri, BSD-3-Clause）を加工。拡大時の地図：© OpenStreetMap contributors または国土地理院タイル。地図表示：Leaflet。</p></div>`;
+<p class="fine">インターネット接続が必要です。ピンの位置は公開の中継サーバー（EMQX、HiveMQ）を通して送ります。名前は送りません。画像はGoogleストリートビューの埋め込み機能で表示しています。地図データ：Natural Earth、国土地理院「地球地図日本」（jpn-atlas, © 2018 Dan Henri, BSD-3-Clause）を加工。拡大時の地図：© OpenStreetMap contributors または国土地理院タイル。地図表示：Leaflet。</p></div>`;
  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash=b.dataset.go)}
 
 // ===== チーム用 =====
@@ -904,41 +916,46 @@ const ROLES=['探す係','地図係','ピン係'];
 function team(ti){const T=TEAMS[ti],K='team'+ti;let S=load(K)||{sid:'',q:0,a:{},names:''},F=null;
  root.innerHTML=`<div class="app team"><header class="${T.key}"><span class="ttl">${T.name}</span><span class="roles" id="roles"></span><span class="net" id="net">接続中…</span><button id="nm">メンバー</button><select id="q" aria-label="問題を選ぶ">${Q.map((_,i)=>`<option value="${i}">${qn(i)}</option>`).join('')}</select></header>
 <main><div class="sv" id="sv"></div><div class="right"><div class="hints" id="hints"></div><div class="map" id="map"></div><div class="act ${T.key}" id="act"></div></div></main></div>`;
- let mk=null,showCode=false;const A=()=>S.a[S.q]||(S.a[S.q]={h:0}),keep=()=>save(K,S);
+ let mk=null,const A=()=>S.a[S.q]||(S.a[S.q]={h:0}),keep=()=>save(K,S);
  const opened=()=>!!(F&&F.o&&F.q===S.q),locked=()=>A().done||opened();
  const M=makeMap($('#map'),ll=>{if(locked())return;move(ll)});
  function move(ll){const a=A();a.lat=ll.lat;a.lng=ll.lng;keep();put();act()}
  function put(){if(mk)mk.remove();mk=null;const a=A();if(a.lat==null)return;mk=pin([a.lat,a.lng],T.key,T.c,'',false,!locked()).addTo(M.m);if(!locked())mk.on('dragend',()=>move(mk.getLatLng().wrap()))}
- async function push(q){const a=S.a[q];if(!a)return;const s=S.sid;a.sent=0;const ok=await net.send({k:'t',s,t:ti,q,a:a.done?[+a.lat.toFixed(6),+a.lng.toFixed(6),a.h]:0});if(S.a[q]!==a||s!==S.sid)return;a.sent=ok?1:-1;keep();if(q===S.q)act()}
+ let wait=null;
+ function push(q){if(!S.sid)return;const A2={};Object.keys(S.a).forEach(i=>{const x=S.a[i];if(x.done)A2[i]=[+x.lat.toFixed(6),+x.lng.toFixed(6),x.h]});
+  const v=ver(),a=S.a[q];if(a)a.sent=0;if(wait)clearTimeout(wait.tm);
+  wait={v,q,tm:setTimeout(()=>done(-1),6000)};net.pub('a'+ti,{v,s:S.sid,A:A2})}
+ function done(r){if(!wait)return;clearTimeout(wait.tm);const a=S.a[wait.q],q=wait.q;wait=null;if(a){a.sent=r;keep();if(q===S.q)act()}}
  function hints(){const q=Q[S.q],a=A(),k=locked();$('#hints').innerHTML=(a.h>0?`<span class="hint">${q.h1}</span>`:'')+(a.h>1?`<span class="hint">${q.h2}</span>`:'')+
   (a.h<2?`<button id="hb" ${k?'disabled':''}>ヒント${a.h+1}：${a.h?'場所の種類':'国・地方'}（−200点）</button>`:'');
   const b=$('#hb');if(b)b.onclick=()=>{a.h++;keep();hints()}}
  let edit=false;
  function act(){const a=A(),el=$('#act');
   if(opened()){el.innerHTML='<p><b>答え合わせ中！ 前のスクリーンを見よう</b></p>';return}
-  if(a.done){const bad=a.sent===-1;el.innerHTML=(bad||showCode?`<span class="code">${enc(S.q,ti,a)}</span>`:'')+`<p>${bad?'送れませんでした。このコードを先生に伝えるか、もう一度送ってください。':!a.sent?'送っています…':S.sid?'<b>送りました！</b> 答え合わせを待とう。':'先生の画面が開くと、自動で送ります。'}</p>`+(bad?'<button class="main" id="ag">もう一度送る</button>':'')+'<button id="re">直す</button>';
-   $('#re').onclick=()=>{a.done=false;showCode=false;keep();put();act();hints();push(S.q)};const g=$('#ag');if(g)g.onclick=()=>{push(S.q);act()}}
+  if(a.done){const bad=S.sid&&a.sent===-1;el.innerHTML=(bad||!S.sid?`<span class="code">${enc(S.q,ti,a)}</span>`:'')+`<p>${bad?'送れませんでした。このコードを先生に伝えるか、もう一度送ってください。':!S.sid?'先生の画面とつながると、自動で送ります。つながらないときは、このコードを先生へ。':!a.sent?'送っています…':'<b>送りました！</b> 答え合わせを待とう。'}</p>`+(bad?'<button class="main" id="ag">もう一度送る</button>':'')+'<button id="re">直す</button>';
+   $('#re').onclick=()=>{a.done=false;keep();put();act();hints();push(S.q)};const g=$('#ag');if(g)g.onclick=()=>{push(S.q);act()}}
   else{el.innerHTML=a.lat==null?'<p>地図をクリックしてピンを立てよう。拡大すると、町や建物の名前も出ます。</p>':'<p>ここでいい？ ピンはドラッグでも動かせます。</p><button class="main" id="ok">決定</button>';
    const b=$('#ok');if(b)b.onclick=()=>{a.done=true;keep();beep(660);beep(880,.2,.1);push(S.q);put();act();hints()}}}
  function roles(){const el=$('#roles');if(edit){el.innerHTML='<input id="ni" aria-label="メンバーの名前" placeholder="名前を「、」で区切って入力" style="border:0;border-radius:8px;padding:5px 10px;width:280px;color:#16302f">';const n=$('#ni');n.value=S.names;n.focus();n.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#nm').click()};return}
   const l=S.names.split(/[、,\s]+/).filter(Boolean);el.innerHTML=l.length?ROLES.map((r,i)=>i<l.length?`<span>${r} <b>${esc(l[(S.q+i)%l.length])}</b></span>`:'').join(''):''}
  $('#nm').onclick=e=>{if(edit)S.names=$('#ni').value;edit=!edit;e.target.textContent=edit?'OK':'メンバー';keep();roles()};
- function show(){$('#q').value=S.q;showCode=false;sv($('#sv'),S.q,F&&F.q===S.q&&F.x);M.home();put();hints();act();if(!edit)roles()}
+ function show(){$('#q').value=S.q;sv($('#sv'),S.q,F&&F.q===S.q&&F.x);M.home();put();hints();act();if(!edit)roles()}
  $('#q').onchange=e=>{S.q=+e.target.value;keep();show()};show();
  // 先生の画面に合わせて、問題を自動で切りかえる
- const okF=o=>o.k==='f'&&typeof o.s==='string'&&/^\w{4,20}$/.test(o.s)&&okQ(o.q);
+ const okF=o=>typeof o.s==='string'&&/^\w{4,20}$/.test(o.s)&&okQ(o.q);
  function follow(o){const nq=o.q!==S.q,ns=o.s!==S.sid,px=F&&F.x;if(ns){if(S.sid)S.a={};S.sid=o.s}F=o;S.q=o.q;keep();
   if(nq||ns||px!==o.x&&!o.o)show();else{put();hints();act()}
-  if(ns)Object.keys(S.a).forEach(q=>{if(S.a[q].done)push(+q)})}
- net.start(l=>{const f=l.filter(okF).pop();if(f)follow(f)},o=>{if(okF(o))follow(o)},NET)}
+  if(ns){const d=Object.keys(S.a).filter(q=>S.a[q].done);if(d.length){push(+d[d.length-1]);act()}}}
+ net.start(['f','a'+ti],(t,o,ret)=>{if(t==='f'){if(!okF(o)||ret&&Math.abs(Date.now()-o.v)>FRESH)return;if(F&&(ret||F.s===o.s)&&o.v<=F.v)return;follow(o)}
+  else if(wait&&o.v===wait.v)done(1)},NET)}
 
 // ===== 先生用 =====
 let tick=null;
-function front(){let S=load('front')||{sid:Math.random().toString(36).slice(2,10)+'x',q:0,sec:120,names:TEAMS.map(t=>t.name),a:{},x2:10,open:{}};
- const put=()=>save('front',S);let left=S.sec,M=null,view='sv';
+function front(){let S=load('front');if(S&&Date.now()-(S.at||0)>6*3600e3)S=null;S=S||{sid:Math.random().toString(36).slice(2,10)+'x',q:0,sec:120,names:TEAMS.map(t=>t.name),a:{},x2:10,open:{}};
+ const put=()=>{S.at=Date.now();save('front',S)};let left=S.sec,M=null,view='sv';
  const ans=(q,t)=>(S.a[q]||[])[t]||null,setA=(q,t,v)=>{(S.a[q]||(S.a[q]=[]))[t]=v;put()};put();
  let tm=0,lastP='';const typing=[false,false];
- function pub(){clearTimeout(tm);tm=setTimeout(async()=>{const o={k:'f',s:S.sid,q:S.q,o:S.open[S.q]?1:0,x:S.x2===S.q?1:0},j=JSON.stringify(o);if(j===lastP)return;lastP=j;if(!await net.send(o))lastP=''},350)}
+ function pub(){clearTimeout(tm);tm=setTimeout(()=>{const o={s:S.sid,q:S.q,o:S.open[S.q]?1:0,x:S.x2===S.q?1:0},j=JSON.stringify(o);if(j===lastP)return;lastP=j;net.pub('f',{v:ver(),...o})},300)}
  const total=t=>Object.keys(S.open).reduce((s,q)=>+q&&S.open[q]?s+score(Q[q],ans(+q,t),S.x2==q).p:s,0);
  root.innerHTML=`<div class="app front"><header><span class="ttl">ストリートビュー探検隊</span><span class="net" id="net">接続中…</span><select id="sec" aria-label="制限時間">${[[60,'1分'],[90,'1分30秒'],[120,'2分'],[150,'2分30秒'],[180,'3分']].map(x=>`<option value="${x[0]}">制限時間 ${x[1]}</option>`).join('')}</select><select id="q" aria-label="問題を選ぶ">${Q.map((_,i)=>`<option value="${i}">${qn(i)}</option>`).join('')}</select><button id="end">結果発表</button></header><main><div class="stage"><div class="sv" id="sv"></div><div class="map" id="map" hidden></div></div><aside class="side" id="side"></aside></main></div>`;
  $('#sec').value=S.sec;$('#sec').onchange=e=>{S.sec=+e.target.value;put();stop();left=S.sec;clock()};
@@ -966,9 +983,14 @@ function front(){let S=load('front')||{sid:Math.random().toString(36).slice(2,10
   else{$('#go').onclick=run;clock();if(i)$('#x2').onclick=()=>{S.x2=x2?0:i;put();side();pub();const p=$('#sv .plate');p.classList.toggle('x2',S.x2===i);$('span',p).innerHTML=S.x2===i?'得点2倍！':'ドラッグで<br>まわりを見よう'};
    $('#op').onclick=()=>{stop();S.open[i]=true;put();[523,659,784,1047].forEach((f,k)=>beep(f,.25,k*.12));view='map';side();stage();pub()}}}
  go(S.q);
- const okT=o=>o.k==='t'&&o.s===S.sid&&(o.t===0||o.t===1)&&okQ(o.q)&&!S.open[o.q]&&(o.a===0||Array.isArray(o.a)&&num(o.a[0],-90,90)&&num(o.a[1],-180,180)&&(o.a[2]===0||o.a[2]===1||o.a[2]===2));
- const take=(o,live)=>{if(!okT(o))return;const v=o.a?{lat:o.a[0],lng:o.a[1],h:o.a[2]}:null,nw=v&&!ans(o.q,o.t);setA(o.q,o.t,v);if(live&&o.q===S.q){if(nw)beep(o.t?740:620,.25);if(!$('#side').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')side();else document.activeElement.addEventListener('blur',()=>setTimeout(side),{once:true})}};
- net.start(l=>{l.forEach(o=>take(o));side();lastP='';pub()},o=>take(o,true),NET)}
+ const okA=a=>Array.isArray(a)&&num(a[0],-90,90)&&num(a[1],-180,180)&&(a[2]===0||a[2]===1||a[2]===2),seen=[0,0];
+ function take(t,o){if(o.s!==S.sid||o.v<=seen[t]||!o.A||typeof o.A!=='object')return;seen[t]=o.v;let ch=false,nw=false;
+  Q.forEach((_,q)=>{if(S.open[q])return;const x=o.A[q],old=ans(q,t);
+   if(okA(x)){if(!old||old.lat!==x[0]||old.lng!==x[1]||old.h!==x[2]){if(q===S.q){ch=true;nw=!old}setA(q,t,{lat:x[0],lng:x[1],h:x[2],n:1})}}
+   else if(old&&old.n){setA(q,t,null);if(q===S.q)ch=true}});
+  if(!ch)return;if(nw)beep(t?740:620,.25);
+  const f=document.activeElement;if(f&&f.tagName==='INPUT'&&$('#side').contains(f))f.addEventListener('blur',()=>setTimeout(side),{once:true});else side()}
+ net.start(['a0','a1'],(t,o)=>{if(t==='a0'||t==='a1')take(+t[1],o)},NET)}
 
 // ===== 結果とまとめ =====
 function result(){const S=load('front');if(!S){location.hash='front';return}
