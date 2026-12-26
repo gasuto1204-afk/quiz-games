@@ -804,8 +804,8 @@ const Q=[
 {n:'マチュピチュ（ペルー）',id:'ZzC6Byme90yi2-UqEgWa1g',lat:-13.1649714,lng:-72.5446997,h:335,v:0,area:'w',h1:'南アメリカ・ペルー',h2:'高い山の上の遺跡',
  cl:'石を積んだ町のあと、とがった山',t:'標高約2,400mにあるインカ帝国の遺跡です。1983年に世界遺産になりました。'}
 ];
-// 得点: full(km)以内なら満点。そこから離れるほど下がる
-const SC={k:{full:3,s:60},j:{full:15,s:250},w:{full:100,s:2000}};
+// 得点: FULL(km)以内なら満点。近いところほど差が大きくつき、ZERO(km)離れると0点
+const FULL=.05,ZERO={k:50,j:500,w:3000};
 const HINT=200;
 const TEAMS=[{key:'red',name:'赤チーム',c:'#d63b25'},{key:'blue',name:'青チーム',c:'#1c62c4'}];
 
@@ -817,8 +817,8 @@ const save=(k,v)=>{try{localStorage.setItem('svq2-'+k,JSON.stringify(v))}catch(e
 const qn=i=>i?`第${i}問`:'練習';
 function km(a,b){const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2),y=Math.sin((b.lng-a.lng)*r/2);
  return 12742*Math.asin(Math.min(1,Math.sqrt(x*x+Math.cos(a.lat*r)*Math.cos(b.lat*r)*y*y)))}
-const kmT=d=>d<1?'1km以内':d<10?d.toFixed(1)+'km':Math.round(d).toLocaleString()+'km';
-function base(q,d){const s=SC[q.area];return d<=s.full?1000:Math.round(1000*Math.exp(-(d-s.full)/s.s)/10)*10}
+const kmT=d=>d<.9995?Math.round(d*1000)+'m':d<10?d.toFixed(1)+'km':Math.round(d).toLocaleString()+'km';
+function base(q,d){return d<=FULL?1000:Math.round(1000*Math.max(0,1-Math.log(d/FULL)/Math.log(ZERO[q.area]/FULL))**1.5)}
 function score(q,a,x2){if(!a)return{d:null,b:0,p:0};const d=km(q,a),b=base(q,d);return{d,b,p:Math.max(0,b-HINT*a.h)*(x2?2:1)}}
 // 回答コード（通信できないときの予備。位置の誤差は約20m）
 const AB='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',GR=3000,LN=360*GR;
@@ -907,7 +907,7 @@ function home(){root.innerHTML=`<div id="home"><h1>ここはどこ？<br>スト�
 <div class="doors"><button class="f" data-go="front"><b>前のスクリーン<br>（先生用）</b><span>出題、タイマー、答え合わせ、得点</span></button>
 <button class="r" data-go="red"><b>赤チームのPC</b><span>相談してピンを立てる</span></button><button class="b" data-go="blue"><b>青チームのPC</b><span>相談してピンを立てる</span></button></div>
 <h2>進めかた</h2><ol><li>前のスクリーンで問題を選び、タイマーをスタート。</li><li>チームのPCも自動で同じ問題になります。地図にピンを立てて「決定」。</li><li>前のスクリーンに「回答が届きました」と出ます。</li><li>「答え合わせ」で、2チームのピンと正解が地図に出ます。</li></ol>
-<h2>得点</h2><p style="margin:0">正解に近いほど高得点（最大1000点）。ヒントを1つ見るごとに200点引き。最後の問題は2倍。</p>
+<h2>得点</h2><p style="margin:0">カメラの位置から50m以内で満点の1000点。少し離れるだけでも点が下がります。ヒントを1つ見るごとに200点引き。最後の問題は2倍。</p>
 <p class="fine">インターネット接続が必要です。ピンの位置は公開の中継サーバー（EMQX、HiveMQ）を通して送ります。名前は送りません。画像はGoogleストリートビューの埋め込み機能で表示しています。地図データ：Natural Earth、国土地理院「地球地図日本」（jpn-atlas, © 2018 Dan Henri, BSD-3-Clause）を加工。拡大時の地図：© OpenStreetMap contributors または国土地理院タイル。地図表示：Leaflet。</p></div>`;
  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash=b.dataset.go)}
 
@@ -969,7 +969,7 @@ function front(){let S=load('front');if(S&&Date.now()-(S.at||0)>6*3600e3)S=null;
  function reveal(){if(!M)M=makeMap($('#map'));M.m.invalidateSize();if(lay)lay.remove();lay=L.layerGroup().addTo(M.m);const q=Q[S.q],pts=[[q.lat,q.lng]];
   TEAMS.forEach((t,i)=>{const a=ans(S.q,i);if(!a)return;pts.push([a.lat,a.lng]);L.polyline([[q.lat,q.lng],[a.lat,a.lng]],{color:t.c,weight:4,dashArray:'8 8',interactive:false,pane:'lines',renderer:L.svg({pane:'lines'})}).addTo(lay);pin([a.lat,a.lng],t.key,t.c,S.names[i]).addTo(lay)});
   pin([q.lat,q.lng],'star','#ffc82c','正解',true).addTo(lay);
-  M.m.fitBounds(L.latLngBounds(pts),{padding:[90,90],maxZoom:q.area==='k'?14:q.area==='j'?11:8,animate:false})}
+  M.m.fitBounds(L.latLngBounds(pts),{padding:[90,90],maxZoom:pts.length>1?17:q.area==='k'?14:q.area==='j'?11:8,animate:false})}
  function side(){const i=S.q,q=Q[i],o=S.open[i],x2=S.x2===i;
   const cards=TEAMS.map((t,k)=>{const a=ans(i,k),r=score(q,a,x2);return `<section class="tm ${t.key}"><div class="h"><input data-n="${k}" aria-label="チーム名" value="${esc(S.names[k])}"><b>${total(k).toLocaleString()}</b></div><div class="c">${o?`<div class="res"><span>${a?`正解まで <b>${kmT(r.d)}</b>`:'回答なし'}</span><span class="p">+${r.p}</span></div>${a?`<div class="calc">距離 ${r.b}点${a.h?`　ヒント −${a.h*HINT}点`:''}${x2?'　×2':''}</div>`:''}`:
    `<div class="got ${a?'y':''}"><span>${a?`回答が届きました${a.h?`（ヒント${a.h}つ）`:''}`:'相談中…'}</span>${a||typing[k]?'':`<button data-k="${k}">コードで入力</button>`}</div>${typing[k]&&!a?`<label>回答コード<input data-c="${k}" maxlength="16" autocomplete="off" spellcheck="false" placeholder="ABC-DEF-GHJ"></label><p class="msg" id="m${k}"></p>`:''}`}</div></section>`}).join('');
